@@ -1,8 +1,15 @@
 use std::path::PathBuf;
 
-use crate::config::ZellijConfig;
-
+mod middleware;
 mod tab;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum ActionReplyMode {
+    /// `Log` / `LogError` / `Exit` 才结束，忽略 `UnblockInputThread`
+    LogOnly,
+    /// `UnblockInputThread` 或 `Log` 都可以结束
+    UnblockOrLog,
+}
 
 /// ZellijSessionManager 用于管理单个 Session
 #[derive(Debug, Clone)]

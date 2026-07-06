@@ -143,6 +143,21 @@ impl ZellijConfig {
             Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => false,
         }
     }
+
+    /// 根据 Session 名称定位实际 socket 路径
+    pub fn session_socket_path(&self, session_name: &str) -> anyhow::Result<PathBuf> {
+        for candidate in self.candidate_socket_paths() {
+            let Some(candidate_name) = candidate.file_name().and_then(|name| name.to_str()) else {
+                continue;
+            };
+
+            if candidate_name == session_name && self.session_is_alive(candidate_name, &candidate) {
+                return Ok(candidate);
+            }
+        }
+
+        anyhow::bail!("No active Zellij session named '{}'", session_name)
+    }
 }
 
 /// 获取 Zellij 二进制的路径

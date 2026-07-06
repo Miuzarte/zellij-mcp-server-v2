@@ -1,16 +1,19 @@
-use std::path::PathBuf;
-
 use anyhow::{Context, Ok};
-use clap::{Parser, Subcommand};
+use clap::Parser;
 use colored::Colorize;
 
-use crate::{
-    config::ZellijConfig, interactive::command::ReplCommand::ListTab, manager::ZellijSessionManager,
-};
+use crate::{config::ZellijConfig, manager::ZellijSessionManager};
 
 #[derive(Parser, Debug)]
 #[command(multicall = true)]
 pub enum ReplCommand {
+    /// 附加到某个 Session 上
+    #[command(alias = "as")]
+    AttachSession {
+        /// 要附加的 Session 名称
+        session_name: String,
+    },
+
     /// 显示当前活跃的所有 Session
     #[command(alias = "ls")]
     ListSession,
@@ -29,6 +32,12 @@ impl CommandExecutor {
         manager: &mut Option<ZellijSessionManager>,
     ) -> anyhow::Result<bool> {
         match command {
+            ReplCommand::AttachSession { session_name } => {
+                let socket_path = config.session_socket_path(&session_name)?;
+                *manager = Some(ZellijSessionManager::new(session_name, socket_path)?);
+
+                Ok(false)
+            }
             ReplCommand::ListSession => {
                 let sessions = config.list_sessions()?;
 
@@ -48,7 +57,27 @@ impl CommandExecutor {
 
                 Ok(false)
             }
-            ReplCommand::ListTab => Ok(false),
+            ReplCommand::ListTab => {
+                let manager = manager
+                    .as_mut()
+                    .context("No session attached. Use attach <session> first")?;
+
+                let tabs = manager.list_tabs()?;
+
+                if tabs.is_empty() {
+                    println!("  {}", "No active sessions found.".dimmed());
+                } else {
+                    let current_tab_name = manager.current_tab_name();
+                    for tab in tabs {
+                        if Some(tab.as_str()) == current_tab_name.as_deref() {
+                            println!("  {} {}", "→".green(), tab.green().bold());
+                        } else {
+                            println!("  - {}", tab);
+                        }
+                    }
+                }
+                Ok(false)
+            }
         }
     }
 }
