@@ -1,0 +1,41 @@
+use std::path::PathBuf;
+
+mod tab;
+
+/// ZellijSessionManager 用于管理单个 Session
+#[derive(Debug, Clone)]
+pub struct ZellijSessionManager {
+    /// Session 名称
+    session_name: String,
+    /// Socket 路径
+    socket_path: PathBuf,
+    /// 当前 Tab 名称
+    current_tab_name: Option<String>,
+    /// 在本 Session 中 screen 导出位置
+    dump_screen_dir: Option<PathBuf>,
+    /// 上次导出的消息内容
+    last_dump_message: Option<Vec<String>>,
+}
+
+impl ZellijSessionManager {
+    /// Create a new session manager
+    pub fn new(session_name: String, socket_path: PathBuf) -> anyhow::Result<Self> {
+        tracing::debug!(
+            "Created session manager for '{}' at {:?}",
+            session_name,
+            socket_path
+        );
+
+        let mgr = Self {
+            session_name: session_name.clone(),
+            socket_path,
+            current_tab_name: None,
+            dump_screen_dir: None,
+            last_dump_message: None,
+        };
+
+        tracing::debug!("Current panel: {:?}", mgr.current_tab_name());
+
+        Ok(mgr)
+    }
+}

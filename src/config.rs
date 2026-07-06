@@ -11,6 +11,7 @@ pub struct ResolvedConfig {
 }
 
 impl ResolvedConfig {
+    /// 从 cli 创建配置
     pub fn from_cli(cli: &Cli) -> Self {
         let zellij_bin_path = zellij_bin_path();
         let zellij_socket_dir = zellij_socket_dir();
