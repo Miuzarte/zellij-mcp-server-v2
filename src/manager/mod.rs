@@ -1,5 +1,7 @@
 use std::path::PathBuf;
 
+use crate::config::ZellijConfig;
+
 mod tab;
 
 /// ZellijSessionManager 用于管理单个 Session
@@ -7,7 +9,7 @@ mod tab;
 pub struct ZellijSessionManager {
     /// Session 名称
     session_name: String,
-    /// Socket 路径
+    /// 当前 Session 的 Socket 路径
     socket_path: PathBuf,
     /// 当前 Tab 名称
     current_tab_name: Option<String>,
@@ -37,5 +39,9 @@ impl ZellijSessionManager {
         tracing::debug!("Current panel: {:?}", mgr.current_tab_name());
 
         Ok(mgr)
+    }
+
+    pub fn current_session(&self) -> &str {
+        &self.session_name
     }
 }

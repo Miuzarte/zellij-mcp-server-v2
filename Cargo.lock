@@ -2838,6 +2838,7 @@ dependencies = [
  "dirs",
  "interprocess",
  "rustyline",
+ "shlex",
  "tracing",
  "tracing-subscriber",
  "zellij-utils",
