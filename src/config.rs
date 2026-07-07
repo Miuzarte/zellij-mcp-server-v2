@@ -4,8 +4,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use crate::cli::Cli;
-use crate::zellij_ipc;
+use crate::{cli::Cli, zellij_ipc};
 
 #[derive(Debug)]
 pub struct ZellijConfig {

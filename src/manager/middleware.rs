@@ -1,9 +1,8 @@
 use anyhow::Context;
 use zellij_utils::{input::actions::Action, ipc::ServerToClientMsg};
 
-use crate::zellij_ipc;
-
 use super::{ActionReplyMode, ZellijSessionManager};
+use crate::zellij_ipc;
 
 impl ZellijSessionManager {
     fn connect_ipc(&self) -> anyhow::Result<zellij_ipc::ZellijIpcConnection> {

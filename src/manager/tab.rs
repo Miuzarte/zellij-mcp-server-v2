@@ -3,10 +3,8 @@ use std::str::FromStr;
 use kdl::KdlDocument;
 use zellij_utils::data::ClientId;
 
-use crate::manager::ActionReplyMode;
-use crate::zellij_ipc;
-
 use super::ZellijSessionManager;
+use crate::{manager::ActionReplyMode, zellij_ipc};
 
 impl ZellijSessionManager {
     pub fn current_tab_name(&self) -> Option<&str> {
@@ -28,11 +26,17 @@ impl ZellijSessionManager {
         Ok(tab_names)
     }
 
+    /// 将 Zellij ListClients action 的输出返回为 Vec<ClientId>
+    /// 输入格式：
+    /// CLIENT_ID ZELLIJ_PANE_ID RUNNING_COMMAND
+    /// 1         terminal_2     N/A
+    /// 3         plugin_7       file:/path/to/plugin
     fn extract_client_ids_from_list_clients(output: &str) -> Vec<ClientId> {
         output
             .lines()
             .map(str::trim)
             .filter(|line| !line.is_empty())
+            // ListClients 的每行以 client id 开头，后面可能跟随面向人的描述文本。
             .filter_map(|line| line.split_whitespace().next())
             .filter_map(|client_id| client_id.parse::<ClientId>().ok())
             .collect()
@@ -70,8 +74,7 @@ impl ZellijSessionManager {
                 );
             }
         } else {
-            // In headless mode there is no persistent active client; keep an internal tab hint
-            // so subsequent write/dump operations can focus this tab on attach.
+            // 无持久 UI client 时缓存 tab 名称，后续临时 AttachClient 可定位到该 tab。
             let tab_position_to_focus = Self::tab_position_from_names(&tabs, &tab_name);
             self.send_action_as_ui_client(
                 switch_action,
@@ -105,8 +108,7 @@ impl ZellijSessionManager {
         )?;
         let tab_name = Self::extract_focused_tab_kdl(&layout)?;
 
-        // In headless mode, DumpLayout can omit focused tab. Keep the previous
-        // cached hint so subsequent UI-client attach can still target the tab.
+        // headless 模式下 DumpLayout 可能没有 focused tab，此时保留上一次缓存的 tab 提示。
         if let Some(name) = tab_name {
             self.current_tab_name = Some(name);
         }
@@ -119,7 +121,7 @@ impl ZellijSessionManager {
     fn tab_position_from_names(tabs: &[String], tab_name: &str) -> Option<usize> {
         tabs.iter()
             .position(|name| name == tab_name)
-            .map(|idx| idx + 1) // zellij tab positions are 1-based
+            .map(|idx| idx + 1) // Zellij tab position 从 1 开始。
     }
 
     fn extract_focused_tab_kdl(layout: &str) -> anyhow::Result<Option<String>> {
@@ -134,6 +136,7 @@ impl ZellijSessionManager {
             return Ok(None);
         };
 
+        // DumpLayout 中只有带 focus=true 的 tab 才代表当前焦点。
         for node in children.nodes() {
             if node.name().value() != "tab" {
                 continue;
