@@ -1,6 +1,7 @@
 use std::path::PathBuf;
 
 mod middleware;
+mod session;
 mod tab;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

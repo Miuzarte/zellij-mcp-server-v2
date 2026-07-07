@@ -44,6 +44,13 @@ pub enum ReplCommand {
         name: Option<String>,
     },
 
+    /// 重命名当前 Session
+    #[command(alias = "rs")]
+    RenameSession {
+        /// Session 的新名称
+        name: String,
+    },
+
     /// 重命名当前 Tab
     #[command(alias = "rt")]
     RenameTab {
@@ -132,6 +139,13 @@ impl CommandExecutor {
                     .as_mut()
                     .context("No session attached. Use attach <session> first")?;
                 manager.new_tab(name)?;
+                Ok(false)
+            }
+            ReplCommand::RenameSession { name } => {
+                let manager = manager
+                    .as_mut()
+                    .context("No session attached. Use attach <session> first")?;
+                manager.rename_session(name)?;
                 Ok(false)
             }
             ReplCommand::RenameTab { name } => {
