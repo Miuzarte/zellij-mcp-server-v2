@@ -4,6 +4,10 @@ use colored::Colorize;
 
 use crate::{config::ZellijConfig, manager::ZellijSessionManager};
 
+mod pane;
+mod session;
+mod tab;
+
 #[derive(Parser, Debug)]
 #[command(multicall = true)]
 pub enum ReplCommand {
@@ -111,54 +115,14 @@ impl CommandExecutor {
     ) -> anyhow::Result<bool> {
         match command {
             ReplCommand::AttachSession { session_name } => {
-                let socket_path = config.session_socket_path(&session_name)?;
-                *manager = Some(ZellijSessionManager::new(session_name, socket_path)?);
-
-                Ok(false)
+                Self::attach_session(config, manager, session_name)
             }
-            ReplCommand::AttachTab { tab_name } => {
-                let manager = manager
-                    .as_mut()
-                    .context("No session attached. Use attach <session> first")?;
-
-                manager.switch_to_tab(tab_name)?;
-
-                Ok(false)
-            }
-            ReplCommand::AttachPane { pane_id } => {
-                let manager = manager
-                    .as_mut()
-                    .context("No session attached. Use attach <session> first")?;
-
-                manager.attach_pane(pane_id)?;
-
-                Ok(false)
-            }
-            ReplCommand::CloseTab => {
-                let manager = manager
-                    .as_mut()
-                    .context("No session attached. Use attach <session> first")?;
-                manager.close_tab()?;
-                Ok(false)
-            }
-            ReplCommand::ClosePane => {
-                let manager = manager
-                    .as_mut()
-                    .context("No session attached. Use attach <session> first")?;
-                manager.close_pane()?;
-                Ok(false)
-            }
-            ReplCommand::DetachPane => {
-                let manager = manager
-                    .as_mut()
-                    .context("No session attached. Use attach <session> first")?;
-                manager.detach_pane();
-                Ok(false)
-            }
-            ReplCommand::DetachSession => {
-                *manager = None;
-                Ok(false)
-            }
+            ReplCommand::AttachTab { tab_name } => Self::attach_tab(manager, tab_name),
+            ReplCommand::AttachPane { pane_id } => Self::attach_pane(manager, pane_id),
+            ReplCommand::CloseTab => Self::close_tab(manager),
+            ReplCommand::ClosePane => Self::close_pane(manager),
+            ReplCommand::DetachPane => Self::detach_pane(manager),
+            ReplCommand::DetachSession => Self::detach_session(manager),
             ReplCommand::DumpScreen { full } => {
                 let manager = manager
                     .as_mut()
@@ -178,158 +142,15 @@ impl CommandExecutor {
                 }
                 Ok(false)
             }
-            ReplCommand::ListSession => {
-                let sessions = config.list_sessions()?;
-
-                if sessions.is_empty() {
-                    println!("  {}", "No active sessions found.".dimmed());
-                } else {
-                    let current_session_name =
-                        manager.as_ref().map(|manager| manager.current_session());
-                    for session in sessions {
-                        if Some(session.as_str()) == current_session_name {
-                            println!("  {} {}", "→".green(), session.green().bold());
-                        } else {
-                            println!("  - {}", session);
-                        }
-                    }
-                }
-
-                Ok(false)
-            }
-            ReplCommand::ListPane => {
-                let manager = manager
-                    .as_mut()
-                    .context("No session attached. Use attach <session> first")?;
-
-                let panes = manager.list_panes()?;
-                if panes.trim().is_empty() {
-                    println!("  {}", "No panes found.".dimmed());
-                } else {
-                    let current_pane_id = manager.current_pane_id();
-                    for line in panes.lines() {
-                        let trimmed = line.trim();
-                        if trimmed.is_empty() {
-                            continue;
-                        }
-
-                        if current_pane_id
-                            .map(|pane_id| trimmed.starts_with(&pane_id.to_string()))
-                            .unwrap_or(false)
-                        {
-                            println!("  {} {}", "→".green(), line.green().bold());
-                        } else {
-                            println!("  {}", line);
-                        }
-                    }
-                }
-                Ok(false)
-            }
-            ReplCommand::ListSessionPane => {
-                let manager = manager
-                    .as_ref()
-                    .context("No session attached. Use attach <session> first")?;
-
-                let panes = manager.list_session_panes()?;
-                if panes.trim().is_empty() {
-                    println!("  {}", "No panes found.".dimmed());
-                } else {
-                    let current_pane_id = manager.current_pane_id();
-                    for line in panes.lines() {
-                        let trimmed = line.trim();
-                        if trimmed.is_empty() {
-                            continue;
-                        }
-
-                        if current_pane_id
-                            .map(|pane_id| trimmed.contains(&pane_id.to_string()))
-                            .unwrap_or(false)
-                        {
-                            println!("  {} {}", "→".green(), line.green().bold());
-                        } else {
-                            println!("  {}", line);
-                        }
-                    }
-                }
-                Ok(false)
-            }
-            ReplCommand::ListTab => {
-                let manager = manager
-                    .as_mut()
-                    .context("No session attached. Use attach <session> first")?;
-
-                let tabs = manager.list_tabs()?;
-
-                if tabs.is_empty() {
-                    println!("  {}", "No active sessions found.".dimmed());
-                } else {
-                    let current_tab_name = manager.current_tab_name();
-                    for tab in tabs {
-                        if Some(tab.as_str()) == current_tab_name {
-                            println!("  {} {}", "→".green(), tab.green().bold());
-                        } else {
-                            println!("  - {}", tab);
-                        }
-                    }
-                }
-                Ok(false)
-            }
-            ReplCommand::ListTabPane => {
-                let manager = manager
-                    .as_mut()
-                    .context("No session attached. Use attach <session> first")?;
-
-                let panes = manager.list_tab_panes()?;
-                if panes.trim().is_empty() {
-                    println!("  {}", "No panes found.".dimmed());
-                } else {
-                    let current_pane_id = manager.current_pane_id();
-                    for line in panes.lines() {
-                        let trimmed = line.trim();
-                        if trimmed.is_empty() {
-                            continue;
-                        }
-
-                        if current_pane_id
-                            .map(|pane_id| trimmed.starts_with(&pane_id.to_string()))
-                            .unwrap_or(false)
-                        {
-                            println!("  {} {}", "→".green(), line.green().bold());
-                        } else {
-                            println!("  {}", line);
-                        }
-                    }
-                }
-                Ok(false)
-            }
-            ReplCommand::NewTab { name } => {
-                let manager = manager
-                    .as_mut()
-                    .context("No session attached. Use attach <session> first")?;
-                manager.new_tab(name)?;
-                Ok(false)
-            }
-            ReplCommand::RenameSession { name } => {
-                let manager = manager
-                    .as_mut()
-                    .context("No session attached. Use attach <session> first")?;
-                manager.rename_session(name)?;
-                Ok(false)
-            }
-            ReplCommand::RenamePane { name } => {
-                let manager = manager
-                    .as_mut()
-                    .context("No session attached. Use attach <session> first")?;
-                manager.rename_pane(name)?;
-                Ok(false)
-            }
-            ReplCommand::RenameTab { name } => {
-                let manager = manager
-                    .as_mut()
-                    .context("No session attached. Use attach <session> first")?;
-                manager.rename_tab(name)?;
-                Ok(false)
-            }
+            ReplCommand::ListSession => Self::list_session(config, manager),
+            ReplCommand::ListPane => Self::list_pane(manager),
+            ReplCommand::ListSessionPane => Self::list_session_pane(manager),
+            ReplCommand::ListTab => Self::list_tab(manager),
+            ReplCommand::ListTabPane => Self::list_tab_pane(manager),
+            ReplCommand::NewTab { name } => Self::new_tab(manager, name),
+            ReplCommand::RenameSession { name } => Self::rename_session(manager, name),
+            ReplCommand::RenamePane { name } => Self::rename_pane(manager, name),
+            ReplCommand::RenameTab { name } => Self::rename_tab(manager, name),
         }
     }
 }
