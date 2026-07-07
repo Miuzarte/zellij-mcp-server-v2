@@ -36,6 +36,20 @@ pub enum ReplCommand {
     /// 显示当前 Session 下所有 Tab
     #[command(alias = "lt")]
     ListTab,
+
+    /// 创建新的 Tab
+    #[command(alias = "nt")]
+    NewTab {
+        /// 创建的 Tab 名称，可选
+        name: Option<String>,
+    },
+
+    /// 重命名当前 Tab
+    #[command(alias = "rt")]
+    RenameTab {
+        /// Tab 的新名称
+        name: String,
+    },
 }
 
 pub struct CommandExecutor;
@@ -111,6 +125,20 @@ impl CommandExecutor {
                         }
                     }
                 }
+                Ok(false)
+            }
+            ReplCommand::NewTab { name } => {
+                let manager = manager
+                    .as_mut()
+                    .context("No session attached. Use attach <session> first")?;
+                manager.new_tab(name)?;
+                Ok(false)
+            }
+            ReplCommand::RenameTab { name } => {
+                let manager = manager
+                    .as_mut()
+                    .context("No session attached. Use attach <session> first")?;
+                manager.rename_tab(name)?;
                 Ok(false)
             }
         }

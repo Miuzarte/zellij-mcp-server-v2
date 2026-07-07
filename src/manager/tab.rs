@@ -174,9 +174,50 @@ impl ZellijSessionManager {
         Ok(())
     }
 
-    pub(crate) fn preferred_tab_position(&self) -> Option<usize> {
+    fn preferred_tab_position(&self) -> Option<usize> {
         let current = self.current_tab_name.as_deref()?;
         let tabs = self.list_tabs().ok()?;
         Self::tab_position_from_names(&tabs, current)
+    }
+
+    pub fn new_tab(&mut self, name: Option<String>) -> anyhow::Result<Option<String>> {
+        let action = vec![zellij_ipc::new_tab_action(name.clone(), None)?];
+        if self.has_active_ui_clients() {
+            self.send_action(action, ActionReplyMode::UnblockOrLog, None)?;
+        } else {
+            self.send_action_as_ui_client(
+                action,
+                ActionReplyMode::UnblockOrLog,
+                None,
+                self.preferred_tab_position(),
+            )?;
+        }
+
+        tracing::debug!("Created new tab: {:?}", name);
+
+        self.refresh_current_tab()?;
+
+        Ok(name)
+    }
+
+    /// Rename the current tab
+    pub fn rename_tab(&mut self, new_name: String) -> anyhow::Result<()> {
+        let action = zellij_ipc::rename_current_tab_actions(new_name.clone());
+        if self.has_active_ui_clients() {
+            self.send_action(action, ActionReplyMode::UnblockOrLog, None)?;
+        } else {
+            self.send_action_as_ui_client(
+                action,
+                ActionReplyMode::UnblockOrLog,
+                None,
+                self.preferred_tab_position(),
+            )?;
+        }
+
+        self.current_tab_name = Some(new_name.clone());
+
+        tracing::debug!("Renamed current tab to: {}", new_name);
+
+        Ok(())
     }
 }
