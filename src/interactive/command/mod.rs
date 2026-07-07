@@ -14,6 +14,13 @@ pub enum ReplCommand {
         session_name: String,
     },
 
+    /// 附加到某个 Tab 上
+    #[command(alias = "at")]
+    AttachTab {
+        /// 要附加的 Tab 名称
+        tab_name: String,
+    },
+
     /// 显示当前活跃的所有 Session
     #[command(alias = "ls")]
     ListSession,
@@ -35,6 +42,15 @@ impl CommandExecutor {
             ReplCommand::AttachSession { session_name } => {
                 let socket_path = config.session_socket_path(&session_name)?;
                 *manager = Some(ZellijSessionManager::new(session_name, socket_path)?);
+
+                Ok(false)
+            }
+            ReplCommand::AttachTab { tab_name } => {
+                let manager = manager
+                    .as_mut()
+                    .context("No session attached. Use attach <session> first")?;
+
+                manager.switch_to_tab(tab_name)?;
 
                 Ok(false)
             }
