@@ -26,7 +26,7 @@ impl ZellijSessionManager {
         Ok(tab_names)
     }
 
-    /// 将 Zellij ListClients action 的输出返回为 Vec<ClientId>
+    /// 将 Zellij ListClients action 的输出返回为 `Vec<ClientId>`
     /// 输入格式：
     /// CLIENT_ID ZELLIJ_PANE_ID RUNNING_COMMAND
     /// 1         terminal_2     N/A

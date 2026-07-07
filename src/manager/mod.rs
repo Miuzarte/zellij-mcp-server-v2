@@ -1,11 +1,12 @@
 use std::path::PathBuf;
 
 mod middleware;
+mod pane;
 mod readwrite;
 mod session;
 mod tab;
 
-pub use readwrite::DumpRange;
+use zellij_utils::data::PaneId;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum ActionReplyMode {
@@ -24,9 +25,12 @@ pub struct ZellijSessionManager {
     socket_path: PathBuf,
     /// 当前 Tab 名称
     current_tab_name: Option<String>,
+    /// 当前 Pane ID
+    current_pane_id: Option<PaneId>,
     /// 在本 Session 中 screen 导出位置
     dump_screen_dir: Option<PathBuf>,
     /// 上次导出的消息内容
+    #[allow(dead_code)]
     last_dump_message: Option<Vec<String>>,
 }
 
@@ -43,6 +47,7 @@ impl ZellijSessionManager {
             session_name: session_name.clone(),
             socket_path,
             current_tab_name: None,
+            current_pane_id: None,
             dump_screen_dir: None,
             last_dump_message: None,
         };

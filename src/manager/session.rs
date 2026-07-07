@@ -3,7 +3,6 @@ use std::path::Path;
 use anyhow::Context;
 
 use super::{ActionReplyMode, ZellijSessionManager};
-
 use crate::zellij_ipc;
 
 impl ZellijSessionManager {

@@ -9,6 +9,7 @@ use crate::{cli::Cli, zellij_ipc};
 #[derive(Debug)]
 pub struct ZellijConfig {
     /// Zellij 路径
+    #[allow(dead_code)]
     pub zellij_bin_path: PathBuf,
     /// Zellij Socket 路径
     pub zellij_socket_dir: PathBuf,
@@ -16,21 +17,20 @@ pub struct ZellijConfig {
 
 impl ZellijConfig {
     /// 从 cli 创建配置
-    pub fn from_cli(cli: &Cli) -> Self {
+    pub fn from_cli(_cli: &Cli) -> Self {
         let zellij_bin_path = zellij_bin_path();
         let zellij_socket_dir = zellij_socket_dir();
+
+        tracing::debug!(
+            "Using zellij binary '{}' and socket dir '{}'",
+            zellij_bin_path.display(),
+            zellij_socket_dir.display()
+        );
+
         Self {
             zellij_bin_path,
             zellij_socket_dir,
         }
-    }
-
-    pub fn zellij_bin_path(&self) -> &PathBuf {
-        return &self.zellij_bin_path;
-    }
-
-    pub fn zellij_socket_dir(&self) -> &PathBuf {
-        return &self.zellij_socket_dir;
     }
 
     // 获取当前所有活跃的 Zellij Session 名称
@@ -38,10 +38,10 @@ impl ZellijConfig {
         let mut sessions = BTreeSet::new();
 
         for candidate in self.candidate_socket_paths() {
-            if let Some(name) = candidate.file_name().and_then(|n| n.to_str()) {
-                if self.session_is_alive(name, &candidate) {
-                    sessions.insert(name.to_string());
-                }
+            if let Some(name) = candidate.file_name().and_then(|n| n.to_str())
+                && self.session_is_alive(name, &candidate)
+            {
+                sessions.insert(name.to_string());
             }
         }
 
@@ -65,15 +65,14 @@ impl ZellijConfig {
                         candidates.push(path.clone());
                     }
 
-                    if path.is_dir() {
-                        if let Ok(children) = std::fs::read_dir(&path) {
-                            for child in children.flatten() {
-                                let child_path = child.path();
-                                if Self::is_socket_path(&child_path)
-                                    && seen.insert(child_path.clone())
-                                {
-                                    candidates.push(child_path);
-                                }
+                    if path.is_dir()
+                        && let Ok(children) = std::fs::read_dir(&path)
+                    {
+                        for child in children.flatten() {
+                            let child_path = child.path();
+                            if Self::is_socket_path(&child_path) && seen.insert(child_path.clone())
+                            {
+                                candidates.push(child_path);
                             }
                         }
                     }
@@ -87,10 +86,10 @@ impl ZellijConfig {
     fn candidate_search_roots(&self) -> Vec<PathBuf> {
         let mut roots = vec![self.zellij_socket_dir.to_path_buf()];
 
-        if self.zellij_socket_dir.file_name().and_then(|n| n.to_str()) != Some("zellij") {
-            if let Some(parent) = self.zellij_socket_dir.parent() {
-                roots.push(parent.to_path_buf());
-            }
+        if self.zellij_socket_dir.file_name().and_then(|n| n.to_str()) != Some("zellij")
+            && let Some(parent) = self.zellij_socket_dir.parent()
+        {
+            roots.push(parent.to_path_buf());
         }
 
         roots

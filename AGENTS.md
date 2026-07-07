@@ -62,6 +62,12 @@
 - **`mcp http`**：stdout 不是协议传输通道，但除非命令文档明确规定输出数据，否则保持安静。生命周期日志优先使用 `tracing::info!`，用户需要看到的启动端点使用 `eprintln!`。
 - **`cli` 交互式 shell**：REPL 命令结果可以使用 stdout。REPL UI，包括横幅、提示符、提示、中断消息和退出消息，应使用 stderr，这样 stdout 仍可用于命令数据。
 
+**交互式 REPL 命令的具体规则：**
+
+- `ls`、`lt`、`lp` 的列表行使用 `println!`。
+- `ds` 的 screen dump 内容使用 `println!`。
+- 横幅、错误、成功提示和保存路径提示使用 `eprintln!`。
+
 **经验测试：** `zellij-mcp-server ... 2>/dev/null | next-tool` 应该只留下下游工具可以合理解析的数据。如果某一行只是为了帮助人理解当前状态，它很可能应该写到 stderr 或 `tracing`。
 
 **不要把用户数据和日志混在一起：**

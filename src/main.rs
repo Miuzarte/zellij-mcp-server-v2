@@ -23,13 +23,18 @@ fn main() {
 
     match cli.command {
         cli::Command::Cli => {
-            let mut interactive_cli =
-                InteractiveCli::new(config).expect("Failed to initialize CLI");
+            let mut interactive_cli = match InteractiveCli::new(config) {
+                Ok(interactive_cli) => interactive_cli,
+                Err(error) => {
+                    eprintln!("Failed to initialize CLI: {}", error);
+                    std::process::exit(1);
+                }
+            };
             if let Err(e) = interactive_cli.run() {
                 eprintln!("CLI error: {}", e);
                 std::process::exit(1);
             }
         }
-        cli::Command::Mcp { transport } => {}
+        cli::Command::Mcp { transport: _ } => {}
     }
 }

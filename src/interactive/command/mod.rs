@@ -2,10 +2,7 @@ use anyhow::{Context, Ok};
 use clap::Parser;
 use colored::Colorize;
 
-use crate::{
-    config::ZellijConfig,
-    manager::{DumpRange, ZellijSessionManager},
-};
+use crate::{config::ZellijConfig, manager::ZellijSessionManager};
 
 #[derive(Parser, Debug)]
 #[command(multicall = true)]
@@ -24,9 +21,20 @@ pub enum ReplCommand {
         tab_name: String,
     },
 
+    /// 附加到某个 Pane 上
+    #[command(alias = "ap")]
+    AttachPane {
+        /// 要附加的 Pane ID，例如 terminal_1、plugin_2 或 3
+        pane_id: String,
+    },
+
     /// 关闭当前 Tab
     #[command(alias = "ct")]
     CloseTab,
+
+    /// 从当前 Pane 分离
+    #[command(alias = "dp")]
+    DetachPane,
 
     /// 从当前 Session 分离
     #[command(alias = "dss")]
@@ -43,6 +51,10 @@ pub enum ReplCommand {
     /// 显示当前活跃的所有 Session
     #[command(alias = "ls")]
     ListSession,
+
+    /// 显示当前 Session 下所有 Pane
+    #[command(alias = "lp")]
+    ListPane,
 
     /// 显示当前 Session 下所有 Tab
     #[command(alias = "lt")]
@@ -94,11 +106,27 @@ impl CommandExecutor {
 
                 Ok(false)
             }
+            ReplCommand::AttachPane { pane_id } => {
+                let manager = manager
+                    .as_mut()
+                    .context("No session attached. Use attach <session> first")?;
+
+                manager.attach_pane(pane_id)?;
+
+                Ok(false)
+            }
             ReplCommand::CloseTab => {
                 let manager = manager
                     .as_mut()
                     .context("No session attached. Use attach <session> first")?;
                 manager.close_tab()?;
+                Ok(false)
+            }
+            ReplCommand::DetachPane => {
+                let manager = manager
+                    .as_mut()
+                    .context("No session attached. Use attach <session> first")?;
+                manager.detach_pane();
                 Ok(false)
             }
             ReplCommand::DetachSession => {
@@ -114,15 +142,12 @@ impl CommandExecutor {
                     Some(ref file_path) => {
                         eprintln!(
                             "{}",
-                            format!(
-                                "✓ Dumped screen viewpoint to: {}",
-                                file_path.display()
-                            )
-                            .green()
+                            format!("✓ Dumped screen viewpoint to: {}", file_path.display())
+                                .green()
                         );
                     }
                     None => {
-                        eprintln!("{}", content);
+                        println!("{}", content);
                     }
                 }
                 Ok(false)
@@ -131,19 +156,47 @@ impl CommandExecutor {
                 let sessions = config.list_sessions()?;
 
                 if sessions.is_empty() {
-                    eprintln!("  {}", "No active sessions found.".dimmed());
+                    println!("  {}", "No active sessions found.".dimmed());
                 } else {
                     let current_session_name =
                         manager.as_ref().map(|manager| manager.current_session());
                     for session in sessions {
                         if Some(session.as_str()) == current_session_name {
-                            eprintln!("  {} {}", "→".green(), session.green().bold());
+                            println!("  {} {}", "→".green(), session.green().bold());
                         } else {
-                            eprintln!("  - {}", session);
+                            println!("  - {}", session);
                         }
                     }
                 }
 
+                Ok(false)
+            }
+            ReplCommand::ListPane => {
+                let manager = manager
+                    .as_ref()
+                    .context("No session attached. Use attach <session> first")?;
+
+                let panes = manager.list_panes()?;
+                if panes.trim().is_empty() {
+                    println!("  {}", "No panes found.".dimmed());
+                } else {
+                    let current_pane_id = manager.current_pane_id();
+                    for line in panes.lines() {
+                        let trimmed = line.trim();
+                        if trimmed.is_empty() {
+                            continue;
+                        }
+
+                        if current_pane_id
+                            .map(|pane_id| trimmed.starts_with(&pane_id.to_string()))
+                            .unwrap_or(false)
+                        {
+                            println!("  {} {}", "→".green(), line.green().bold());
+                        } else {
+                            println!("  {}", line);
+                        }
+                    }
+                }
                 Ok(false)
             }
             ReplCommand::ListTab => {
@@ -158,7 +211,7 @@ impl CommandExecutor {
                 } else {
                     let current_tab_name = manager.current_tab_name();
                     for tab in tabs {
-                        if Some(tab.as_str()) == current_tab_name.as_deref() {
+                        if Some(tab.as_str()) == current_tab_name {
                             println!("  {} {}", "→".green(), tab.green().bold());
                         } else {
                             println!("  - {}", tab);

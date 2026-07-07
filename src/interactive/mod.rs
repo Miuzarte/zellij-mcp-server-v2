@@ -66,22 +66,22 @@ impl InteractiveCli {
             None
         };
 
-        if let Some(history_file) = history_file.as_ref() {
-            if let Err(error) = editor.load_history(history_file) {
-                tracing::debug!(
-                    "Failed to load interactive CLI history from '{}': {}",
-                    history_file.display(),
-                    error
-                );
+        if let Some(history_file) = history_file.as_ref()
+            && let Err(error) = editor.load_history(history_file)
+        {
+            tracing::debug!(
+                "Failed to load interactive CLI history from '{}': {}",
+                history_file.display(),
+                error
+            );
 
-                return Ok(Self {
-                    editor,
-                    config,
-                    manager: None,
-                    history_enabled: false,
-                    history_file: None,
-                });
-            }
+            return Ok(Self {
+                editor,
+                config,
+                manager: None,
+                history_enabled: false,
+                history_file: None,
+            });
         }
 
         Ok(Self {
@@ -137,11 +137,11 @@ impl InteractiveCli {
                 }
                 Err(ReadlineError::Interrupted) => {
                     // Ctrl+C
-                    println!("{}", "(Ctrl+D to exit)".dimmed());
+                    eprintln!("{}", "(Ctrl+D to exit)".dimmed());
                 }
                 Err(ReadlineError::Eof) => {
                     // Ctrl+D
-                    println!("{}", "Goodbye!".green());
+                    eprintln!("{}", "Goodbye!".green());
                     break;
                 }
                 Err(err) => {
@@ -151,18 +151,18 @@ impl InteractiveCli {
             }
         }
 
-        if self.history_enabled {
-            if let Some(history_file) = self.history_file.as_ref() {
-                if let Some(parent) = history_file.parent() {
-                    std::fs::create_dir_all(parent)?;
-                }
-                if let Err(error) = self.editor.save_history(history_file) {
-                    tracing::debug!(
-                        "Failed to save interactive CLI history to '{}': {}",
-                        history_file.display(),
-                        error
-                    );
-                }
+        if self.history_enabled
+            && let Some(history_file) = self.history_file.as_ref()
+        {
+            if let Some(parent) = history_file.parent() {
+                std::fs::create_dir_all(parent)?;
+            }
+            if let Err(error) = self.editor.save_history(history_file) {
+                tracing::debug!(
+                    "Failed to save interactive CLI history to '{}': {}",
+                    history_file.display(),
+                    error
+                );
             }
         }
 

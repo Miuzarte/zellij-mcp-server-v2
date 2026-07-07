@@ -5,6 +5,7 @@ use zellij_utils::{data::PaneId, input::actions::Action};
 
 use super::messages::path_to_string;
 
+#[allow(dead_code)]
 pub fn write_action(bytes: Vec<u8>) -> Action {
     Action::Write {
         key_with_modifier: None,
@@ -13,6 +14,7 @@ pub fn write_action(bytes: Vec<u8>) -> Action {
     }
 }
 
+#[allow(dead_code)]
 pub fn write_chars_action(chars: String) -> Action {
     Action::WriteChars { chars }
 }
@@ -24,15 +26,9 @@ pub fn dump_screen_action(
     ansi: bool,
 ) -> Action {
     Action::DumpScreen {
-        // 写入文件的路径
         file_path: path.map(path_to_string),
-        // true：包含全部输出
-        // false：只输出当前屏幕
         include_scrollback,
-        // Tab 中的 Pane ID
         pane_id,
-        // true：输出带 ANSI escape sequence 的文本，比如颜色、粗体等样式信息。
-        // false：输出纯文本
         ansi,
     }
 }
@@ -59,6 +55,7 @@ pub fn rename_current_tab_actions(name: String) -> Vec<Action> {
     ]
 }
 
+#[allow(dead_code)]
 pub fn undo_rename_tab_action() -> Action {
     Action::UndoRenameTab
 }
@@ -73,6 +70,21 @@ pub fn rename_session_action(name: String) -> Action {
 
 pub fn list_clients_action() -> Action {
     Action::ListClients
+}
+
+pub fn list_panes_action() -> Action {
+    Action::ListPanes {
+        show_tab: false,
+        show_command: true,
+        show_state: true,
+        show_geometry: false,
+        show_all: false,
+        output_json: false,
+    }
+}
+
+pub fn focus_pane_action(pane_id: PaneId) -> Action {
+    Action::FocusPaneByPaneId { pane_id }
 }
 
 pub fn new_tab_action(name: Option<String>, cwd: Option<PathBuf>) -> Result<Action> {
