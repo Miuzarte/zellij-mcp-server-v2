@@ -21,6 +21,14 @@ pub enum ReplCommand {
         tab_name: String,
     },
 
+    /// 关闭当前 Tab
+    #[command(alias = "ct")]
+    CloseTab,
+
+    /// 从当前 Session 分离
+    #[command(alias = "ds")]
+    DetachSession,
+
     /// 显示当前活跃的所有 Session
     #[command(alias = "ls")]
     ListSession,
@@ -52,6 +60,17 @@ impl CommandExecutor {
 
                 manager.switch_to_tab(tab_name)?;
 
+                Ok(false)
+            }
+            ReplCommand::CloseTab => {
+                let manager = manager
+                    .as_mut()
+                    .context("No session attached. Use attach <session> first")?;
+                manager.close_tab()?;
+                Ok(false)
+            }
+            ReplCommand::DetachSession => {
+                *manager = None;
                 Ok(false)
             }
             ReplCommand::ListSession => {

@@ -153,4 +153,30 @@ impl ZellijSessionManager {
 
         Ok(None)
     }
+
+    pub fn close_tab(&mut self) -> anyhow::Result<()> {
+        let action = vec![zellij_ipc::close_tab_action()];
+        if self.has_active_ui_clients() {
+            self.send_action(action, ActionReplyMode::UnblockOrLog, None)?;
+        } else {
+            self.send_action_as_ui_client(
+                action,
+                ActionReplyMode::UnblockOrLog,
+                None,
+                self.preferred_tab_position(),
+            )?;
+        }
+
+        tracing::debug!("Closed current tab");
+
+        let _ = self.refresh_current_tab();
+
+        Ok(())
+    }
+
+    pub(crate) fn preferred_tab_position(&self) -> Option<usize> {
+        let current = self.current_tab_name.as_deref()?;
+        let tabs = self.list_tabs().ok()?;
+        Self::tab_position_from_names(&tabs, current)
+    }
 }
