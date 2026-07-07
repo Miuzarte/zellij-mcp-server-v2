@@ -2,7 +2,10 @@ use anyhow::{Context, Ok};
 use clap::Parser;
 use colored::Colorize;
 
-use crate::{config::ZellijConfig, manager::ZellijSessionManager};
+use crate::{
+    config::ZellijConfig,
+    manager::{DumpRange, ZellijSessionManager},
+};
 
 #[derive(Parser, Debug)]
 #[command(multicall = true)]
@@ -26,8 +29,16 @@ pub enum ReplCommand {
     CloseTab,
 
     /// 从当前 Session 分离
-    #[command(alias = "ds")]
+    #[command(alias = "dss")]
     DetachSession,
+
+    /// 显示当前屏幕内容
+    #[command(alias = "ds")]
+    DumpScreen {
+        /// 是否显示包含历史的全部内容，默认为 false
+        #[arg(short, long, default_value_t = false)]
+        full: bool,
+    },
 
     /// 显示当前活跃的所有 Session
     #[command(alias = "ls")]
@@ -92,6 +103,28 @@ impl CommandExecutor {
             }
             ReplCommand::DetachSession => {
                 *manager = None;
+                Ok(false)
+            }
+            ReplCommand::DumpScreen { full } => {
+                let manager = manager
+                    .as_mut()
+                    .context("No session attached. Use attach <session> first")?;
+                let (content, path) = manager.dump_screen(full)?;
+                match path {
+                    Some(ref file_path) => {
+                        eprintln!(
+                            "{}",
+                            format!(
+                                "✓ Dumped screen viewpoint to: {}",
+                                file_path.display()
+                            )
+                            .green()
+                        );
+                    }
+                    None => {
+                        eprintln!("{}", content);
+                    }
+                }
                 Ok(false)
             }
             ReplCommand::ListSession => {

@@ -1,8 +1,11 @@
 use std::path::PathBuf;
 
 mod middleware;
+mod readwrite;
 mod session;
 mod tab;
+
+pub use readwrite::DumpRange;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum ActionReplyMode {

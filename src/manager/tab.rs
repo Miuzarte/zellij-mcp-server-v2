@@ -174,7 +174,7 @@ impl ZellijSessionManager {
         Ok(())
     }
 
-    fn preferred_tab_position(&self) -> Option<usize> {
+    pub fn preferred_tab_position(&self) -> Option<usize> {
         let current = self.current_tab_name.as_deref()?;
         let tabs = self.list_tabs().ok()?;
         Self::tab_position_from_names(&tabs, current)

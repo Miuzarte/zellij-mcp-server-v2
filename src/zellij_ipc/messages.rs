@@ -8,8 +8,8 @@ use zellij_utils::{
     pane_size::Size,
 };
 
-const UI_ATTACH_COLS: usize = 4096;
-const UI_ATTACH_ROWS: usize = 4096;
+const UI_ATTACH_COLS: usize = 384;
+const UI_ATTACH_ROWS: usize = 384;
 
 pub fn conn_status_request() -> ClientToServerMsg {
     ClientToServerMsg::ConnStatus

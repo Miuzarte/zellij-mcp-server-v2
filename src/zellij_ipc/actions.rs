@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use anyhow::Result;
-use zellij_utils::input::actions::Action;
+use zellij_utils::{data::PaneId, input::actions::Action};
 
 use super::messages::path_to_string;
 
@@ -17,11 +17,22 @@ pub fn write_chars_action(chars: String) -> Action {
     Action::WriteChars { chars }
 }
 
-pub fn dump_screen_action(path: Option<PathBuf>, include_scrollback: bool, ansi: bool) -> Action {
+pub fn dump_screen_action(
+    path: Option<PathBuf>,
+    include_scrollback: bool,
+    pane_id: Option<PaneId>,
+    ansi: bool,
+) -> Action {
     Action::DumpScreen {
+        // 写入文件的路径
         file_path: path.map(path_to_string),
+        // true：包含全部输出
+        // false：只输出当前屏幕
         include_scrollback,
-        pane_id: None,
+        // Tab 中的 Pane ID
+        pane_id,
+        // true：输出带 ANSI escape sequence 的文本，比如颜色、粗体等样式信息。
+        // false：输出纯文本
         ansi,
     }
 }
