@@ -9,4 +9,6 @@ The format is based on Keep a Changelog 2.0.0.
 ### Added
 
 - Add interactive pane list, attach, and detach commands.
+- Add interactive pane rename and close commands.
 - Add pane-targeted screen dumps after attaching a pane.
+- Split pane listing into session and current-tab commands.

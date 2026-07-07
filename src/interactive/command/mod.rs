@@ -32,6 +32,10 @@ pub enum ReplCommand {
     #[command(alias = "ct")]
     CloseTab,
 
+    /// 关闭当前 Pane
+    #[command(alias = "cp")]
+    ClosePane,
+
     /// 从当前 Pane 分离
     #[command(alias = "dp")]
     DetachPane,
@@ -52,13 +56,21 @@ pub enum ReplCommand {
     #[command(alias = "ls")]
     ListSession,
 
-    /// 显示当前 Session 下所有 Pane
+    /// 显示当前 Tab 下所有 Pane
     #[command(alias = "lp")]
     ListPane,
+
+    /// 显示当前 Session 下所有 Pane
+    #[command(alias = "lsp")]
+    ListSessionPane,
 
     /// 显示当前 Session 下所有 Tab
     #[command(alias = "lt")]
     ListTab,
+
+    /// 显示当前 Tab 下所有 Pane
+    #[command(alias = "ltp")]
+    ListTabPane,
 
     /// 创建新的 Tab
     #[command(alias = "nt")]
@@ -71,6 +83,13 @@ pub enum ReplCommand {
     #[command(alias = "rs")]
     RenameSession {
         /// Session 的新名称
+        name: String,
+    },
+
+    /// 重命名当前 Pane
+    #[command(alias = "rp")]
+    RenamePane {
+        /// Pane 的新名称
         name: String,
     },
 
@@ -120,6 +139,13 @@ impl CommandExecutor {
                     .as_mut()
                     .context("No session attached. Use attach <session> first")?;
                 manager.close_tab()?;
+                Ok(false)
+            }
+            ReplCommand::ClosePane => {
+                let manager = manager
+                    .as_mut()
+                    .context("No session attached. Use attach <session> first")?;
+                manager.close_pane()?;
                 Ok(false)
             }
             ReplCommand::DetachPane => {
@@ -173,7 +199,7 @@ impl CommandExecutor {
             }
             ReplCommand::ListPane => {
                 let manager = manager
-                    .as_ref()
+                    .as_mut()
                     .context("No session attached. Use attach <session> first")?;
 
                 let panes = manager.list_panes()?;
@@ -189,6 +215,34 @@ impl CommandExecutor {
 
                         if current_pane_id
                             .map(|pane_id| trimmed.starts_with(&pane_id.to_string()))
+                            .unwrap_or(false)
+                        {
+                            println!("  {} {}", "→".green(), line.green().bold());
+                        } else {
+                            println!("  {}", line);
+                        }
+                    }
+                }
+                Ok(false)
+            }
+            ReplCommand::ListSessionPane => {
+                let manager = manager
+                    .as_ref()
+                    .context("No session attached. Use attach <session> first")?;
+
+                let panes = manager.list_session_panes()?;
+                if panes.trim().is_empty() {
+                    println!("  {}", "No panes found.".dimmed());
+                } else {
+                    let current_pane_id = manager.current_pane_id();
+                    for line in panes.lines() {
+                        let trimmed = line.trim();
+                        if trimmed.is_empty() {
+                            continue;
+                        }
+
+                        if current_pane_id
+                            .map(|pane_id| trimmed.contains(&pane_id.to_string()))
                             .unwrap_or(false)
                         {
                             println!("  {} {}", "→".green(), line.green().bold());
@@ -220,6 +274,34 @@ impl CommandExecutor {
                 }
                 Ok(false)
             }
+            ReplCommand::ListTabPane => {
+                let manager = manager
+                    .as_mut()
+                    .context("No session attached. Use attach <session> first")?;
+
+                let panes = manager.list_tab_panes()?;
+                if panes.trim().is_empty() {
+                    println!("  {}", "No panes found.".dimmed());
+                } else {
+                    let current_pane_id = manager.current_pane_id();
+                    for line in panes.lines() {
+                        let trimmed = line.trim();
+                        if trimmed.is_empty() {
+                            continue;
+                        }
+
+                        if current_pane_id
+                            .map(|pane_id| trimmed.starts_with(&pane_id.to_string()))
+                            .unwrap_or(false)
+                        {
+                            println!("  {} {}", "→".green(), line.green().bold());
+                        } else {
+                            println!("  {}", line);
+                        }
+                    }
+                }
+                Ok(false)
+            }
             ReplCommand::NewTab { name } => {
                 let manager = manager
                     .as_mut()
@@ -232,6 +314,13 @@ impl CommandExecutor {
                     .as_mut()
                     .context("No session attached. Use attach <session> first")?;
                 manager.rename_session(name)?;
+                Ok(false)
+            }
+            ReplCommand::RenamePane { name } => {
+                let manager = manager
+                    .as_mut()
+                    .context("No session attached. Use attach <session> first")?;
+                manager.rename_pane(name)?;
                 Ok(false)
             }
             ReplCommand::RenameTab { name } => {

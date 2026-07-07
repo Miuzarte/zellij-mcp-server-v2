@@ -74,17 +74,31 @@ pub fn list_clients_action() -> Action {
 
 pub fn list_panes_action() -> Action {
     Action::ListPanes {
-        show_tab: false,
+        show_tab: true,
         show_command: true,
         show_state: true,
         show_geometry: false,
         show_all: false,
-        output_json: false,
+        output_json: true,
     }
 }
 
 pub fn focus_pane_action(pane_id: PaneId) -> Action {
     Action::FocusPaneByPaneId { pane_id }
+}
+
+pub fn close_pane_action(pane_id: Option<PaneId>) -> Action {
+    match pane_id {
+        Some(pane_id) => Action::CloseFocusByPaneId { pane_id },
+        None => Action::CloseFocus,
+    }
+}
+
+pub fn rename_pane_action(name: String, pane_id: Option<PaneId>) -> Action {
+    Action::RenamePaneByPaneId {
+        pane_id,
+        name: name.into_bytes(),
+    }
 }
 
 pub fn new_tab_action(name: Option<String>, cwd: Option<PathBuf>) -> Result<Action> {
