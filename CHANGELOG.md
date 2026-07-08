@@ -8,6 +8,7 @@ The format is based on Keep a Changelog 2.0.0.
 
 ### Added
 
+- Add stdio MCP server framework.
 - Add interactive status command.
 - Add interactive new-session, show-layout, and exit commands.
 - Add interactive write and send-key commands.

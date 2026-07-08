@@ -12,9 +12,11 @@ colored = "3.1.1"
 dirs = "6.0.0"
 interprocess = { version = "2.2", default-features = false, features = ["tokio"] }
 kdl = { version = "4.5.0", default-features = false, features = ["span"] }
+rmcp = { version = "2.1.0", features = ["transport-io"] }
 rustyline = "18.0.1"
 serde_json = "1.0.145"
 shlex = "2.0.1"
+tokio = { version = "1", features = ["rt-multi-thread"] }
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 zellij-utils = "0.44.3"
