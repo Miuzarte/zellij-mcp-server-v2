@@ -67,6 +67,24 @@ impl CommandExecutor {
         Ok(false)
     }
 
+    pub(super) fn show_status(
+        config: &ZellijConfig,
+        manager: &mut Option<ZellijSessionManager>,
+    ) -> anyhow::Result<bool> {
+        println!("{}", "Status:".bold());
+        println!("zellij path: {}", config.zellij_bin_path.display());
+        println!("socket dir: {}", config.zellij_socket_dir.display());
+
+        let session_name = match manager.as_ref().map(|manager| manager.current_session()) {
+            Some(session_name) => session_name.green(),
+            None => "None".red(),
+        };
+
+        println!("current session: {}", session_name);
+
+        Ok(false)
+    }
+
     pub(super) fn rename_session(
         manager: &mut Option<ZellijSessionManager>,
         session_name: String,

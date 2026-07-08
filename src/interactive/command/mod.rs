@@ -150,6 +150,9 @@ pub enum ReplCommand {
     #[command(alias = "layout", name = "show-layout")]
     ShowLayout,
 
+    /// 显示当前 CLI 状态
+    Status,
+
     /// 退出交互式 Shell
     #[command(alias = "q", alias = "quit")]
     Exit,
@@ -222,6 +225,7 @@ impl CommandExecutor {
                 }
             }
             ReplCommand::ShowLayout => Self::show_layout(manager),
+            ReplCommand::Status => Self::show_status(config, manager),
             ReplCommand::Exit => {
                 eprintln!("{}", "Goodbye!".green());
                 Ok(true)
