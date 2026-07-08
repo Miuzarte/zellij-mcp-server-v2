@@ -118,6 +118,25 @@ pub enum ReplCommand {
         /// Tab 的新名称
         name: String,
     },
+
+    /// 向当前 Pane 发送按键
+    Send {
+        /// 要发送的按键，例如 ctrl+c、enter、tab 或 f1
+        #[arg(value_name = "KEY")]
+        key: String,
+    },
+
+    /// 向当前 Pane 写入文本
+    #[command(alias = "w")]
+    Write {
+        /// 不在结尾添加回车
+        #[arg(short = 'n', long = "no-enter")]
+        no_enter: bool,
+
+        /// 要写入的文本，多个文本会依次执行
+        #[arg(required = true)]
+        texts: Vec<String>,
+    },
 }
 
 #[derive(clap::Args, Debug)]
@@ -174,6 +193,17 @@ impl CommandExecutor {
             ReplCommand::RenameSession { name } => Self::rename_session(manager, name),
             ReplCommand::RenamePane { name } => Self::rename_pane(manager, name),
             ReplCommand::RenameTab { name } => Self::rename_tab(manager, name),
+            ReplCommand::Send { key } => Self::send_key_to_tab(manager, key),
+            ReplCommand::Write { no_enter, texts } => {
+                if texts.len() > 1 {
+                    Self::write_multiple_to_tab(manager, texts)
+                } else {
+                    let Some(text) = texts.into_iter().next() else {
+                        unreachable!("clap validates Write arguments");
+                    };
+                    Self::write_to_tab(manager, text, !no_enter)
+                }
+            }
         }
     }
 }

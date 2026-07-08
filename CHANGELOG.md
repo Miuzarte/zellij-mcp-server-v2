@@ -8,6 +8,7 @@ The format is based on Keep a Changelog 2.0.0.
 
 ### Added
 
+- Add interactive write and send-key commands.
 - Add interactive command support for dumping selected screen lines.
 - Add interactive pane list, attach, and detach commands.
 - Add interactive pane rename and close commands.
