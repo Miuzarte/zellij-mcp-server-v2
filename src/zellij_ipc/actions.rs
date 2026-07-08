@@ -5,7 +5,6 @@ use zellij_utils::{data::PaneId, input::actions::Action};
 
 use super::messages::path_to_string;
 
-#[allow(dead_code)]
 pub fn write_action(bytes: Vec<u8>) -> Action {
     Action::Write {
         key_with_modifier: None,
@@ -14,7 +13,6 @@ pub fn write_action(bytes: Vec<u8>) -> Action {
     }
 }
 
-#[allow(dead_code)]
 pub fn write_chars_action(chars: String) -> Action {
     Action::WriteChars { chars }
 }

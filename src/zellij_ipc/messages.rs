@@ -19,7 +19,6 @@ pub fn client_exited_request() -> ClientToServerMsg {
     ClientToServerMsg::ClientExited
 }
 
-#[allow(dead_code)]
 pub fn first_client_connected_request(cwd: Option<PathBuf>) -> ClientToServerMsg {
     ClientToServerMsg::FirstClientConnected {
         cli_assets: CliAssets {

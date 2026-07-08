@@ -31,7 +31,6 @@ pub struct ZellijSessionManager {
     /// 在本 Session 中 screen 导出位置
     dump_screen_dir: Option<PathBuf>,
     /// 上次导出的消息内容
-    #[allow(dead_code)]
     last_dump_message: Option<Vec<String>>,
 }
 

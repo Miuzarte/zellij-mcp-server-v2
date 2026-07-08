@@ -5,6 +5,7 @@ mod cli;
 mod config;
 mod interactive;
 mod manager;
+mod mcp;
 mod zellij_ipc;
 
 use interactive::InteractiveCli;
