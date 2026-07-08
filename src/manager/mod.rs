@@ -60,4 +60,11 @@ impl ZellijSessionManager {
     pub fn current_session(&self) -> &str {
         &self.session_name
     }
+
+    pub fn set_log_dir(&mut self, path: PathBuf) -> anyhow::Result<()> {
+        std::fs::create_dir_all(&path)?;
+        tracing::debug!("Set log dir to: {}", path.display());
+        self.dump_screen_dir = Some(path);
+        Ok(())
+    }
 }

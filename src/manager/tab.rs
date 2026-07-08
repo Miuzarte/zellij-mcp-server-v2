@@ -228,4 +228,24 @@ impl ZellijSessionManager {
 
         Ok(())
     }
+
+    pub fn undo_rename_tab(&mut self) -> anyhow::Result<()> {
+        let action = vec![zellij_ipc::undo_rename_tab_action()];
+        if self.has_active_ui_clients() {
+            self.send_action(action, ActionReplyMode::UnblockOrLog, None)?;
+        } else {
+            self.send_action_as_ui_client(
+                action,
+                ActionReplyMode::UnblockOrLog,
+                None,
+                self.preferred_tab_position(),
+            )?;
+        }
+
+        self.refresh_current_tab()?;
+
+        tracing::debug!("Restored current tab name");
+
+        Ok(())
+    }
 }

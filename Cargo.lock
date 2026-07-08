@@ -3057,6 +3057,8 @@ dependencies = [
  "kdl",
  "rmcp",
  "rustyline",
+ "schemars",
+ "serde",
  "serde_json",
  "shlex",
  "tokio",
