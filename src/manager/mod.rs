@@ -6,6 +6,7 @@ mod readwrite;
 mod session;
 mod tab;
 
+pub use readwrite::DumpRange;
 use zellij_utils::data::PaneId;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -1,10 +1,12 @@
-use anyhow::{Context, Ok};
-use clap::Parser;
-use colored::Colorize;
+use clap::{ArgGroup, Parser};
 
-use crate::{config::ZellijConfig, manager::ZellijSessionManager};
+use crate::{
+    config::ZellijConfig,
+    manager::{DumpRange, ZellijSessionManager},
+};
 
 mod pane;
+mod readwrite;
 mod session;
 mod tab;
 
@@ -15,7 +17,7 @@ pub enum ReplCommand {
     #[command(alias = "as")]
     AttachSession {
         /// 要附加的 Session 名称
-        session_name: String,
+        name: String,
     },
 
     /// 附加到某个 Tab 上
@@ -54,6 +56,19 @@ pub enum ReplCommand {
         /// 是否显示包含历史的全部内容，默认为 false
         #[arg(short, long, default_value_t = false)]
         full: bool,
+    },
+
+    /// 显示屏幕的最后几行或连续的几行
+    #[command(
+        alias = "dl",
+        group(
+            ArgGroup::new("line_selection")
+                .required(true)
+                .args(["start", "last"])
+        ))]
+    DumpLines {
+        #[command(flatten)]
+        args: DumpLinesArgs,
     },
 
     /// 显示当前活跃的所有 Session
@@ -105,6 +120,31 @@ pub enum ReplCommand {
     },
 }
 
+#[derive(clap::Args, Debug)]
+pub struct DumpLinesArgs {
+    /// 起始行号
+    #[arg(long, requires = "end", conflicts_with = "last")]
+    start: Option<usize>,
+
+    /// 结束行号
+    #[arg(long, requires = "start", conflicts_with = "last")]
+    end: Option<usize>,
+
+    /// 显示最后几行
+    #[arg(short, long, conflicts_with_all = ["start", "end"])]
+    last: Option<usize>,
+}
+
+impl DumpLinesArgs {
+    fn into_range(self) -> DumpRange {
+        match (self.start, self.end, self.last) {
+            (Some(start), Some(end), None) => DumpRange::Range { start, end },
+            (None, None, Some(last)) => DumpRange::Last(last),
+            _ => unreachable!("clap validates DumpLines arguments"),
+        }
+    }
+}
+
 pub struct CommandExecutor;
 impl CommandExecutor {
     /// 执行命令，返回值代表是否需要退出
@@ -114,9 +154,7 @@ impl CommandExecutor {
         manager: &mut Option<ZellijSessionManager>,
     ) -> anyhow::Result<bool> {
         match command {
-            ReplCommand::AttachSession { session_name } => {
-                Self::attach_session(config, manager, session_name)
-            }
+            ReplCommand::AttachSession { name } => Self::attach_session(config, manager, name),
             ReplCommand::AttachTab { tab_name } => Self::attach_tab(manager, tab_name),
             ReplCommand::AttachPane { pane_id } => Self::attach_pane(manager, pane_id),
             ReplCommand::CloseTab => Self::close_tab(manager),
@@ -124,24 +162,9 @@ impl CommandExecutor {
             ReplCommand::DetachPane => Self::detach_pane(manager),
             ReplCommand::DetachSession => Self::detach_session(manager),
             ReplCommand::DumpScreen { full } => {
-                let manager = manager
-                    .as_mut()
-                    .context("No session attached. Use attach <session> first")?;
-                let (content, path) = manager.dump_screen(full)?;
-                match path {
-                    Some(ref file_path) => {
-                        eprintln!(
-                            "{}",
-                            format!("✓ Dumped screen viewpoint to: {}", file_path.display())
-                                .green()
-                        );
-                    }
-                    None => {
-                        println!("{}", content);
-                    }
-                }
-                Ok(false)
+                Self::dump_screen(manager, DumpRange::Viewport(full))
             }
+            ReplCommand::DumpLines { args } => Self::dump_screen(manager, args.into_range()),
             ReplCommand::ListSession => Self::list_session(config, manager),
             ReplCommand::ListPane => Self::list_pane(manager),
             ReplCommand::ListSessionPane => Self::list_session_pane(manager),

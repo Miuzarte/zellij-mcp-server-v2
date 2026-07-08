@@ -6,14 +6,53 @@ use chrono::Local;
 use super::ZellijSessionManager;
 use crate::{manager::ActionReplyMode, zellij_ipc};
 
+/// 显示屏幕输出的范围
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DumpRange {
+    /// 显示最后 n 行
+    Last(usize),
+    /// 显示开始到结尾的若干行
+    Range { start: usize, end: usize },
+    /// 显示整个屏幕
+    Viewport(bool),
+}
+
 /// 实现输入输出函数
 impl ZellijSessionManager {
-    pub fn dump_screen(
-        &self,
-        include_scrollback: bool,
-    ) -> anyhow::Result<(String, Option<PathBuf>)> {
+    pub fn dump_screen(&self, range: DumpRange) -> anyhow::Result<(String, Option<PathBuf>)> {
+        let include_scrollback = match range {
+            DumpRange::Viewport(include_scrollback) => include_scrollback,
+            DumpRange::Last(_) | DumpRange::Range { .. } => true,
+        };
         let (lines, path) = self.dump_screen_lines(include_scrollback)?;
-        Ok((lines.join("\n"), path))
+
+        let selected_lines = match range {
+            DumpRange::Last(last) => {
+                if last == 0 {
+                    anyhow::bail!("last must be greater than 0");
+                }
+
+                lines.into_iter().rev().take(last).rev().collect::<Vec<_>>()
+            }
+            DumpRange::Range { start, end } => {
+                if start == 0 {
+                    anyhow::bail!("start must be greater than 0");
+                }
+
+                if end < start {
+                    anyhow::bail!("end must be greater than or equal to start");
+                }
+
+                lines
+                    .into_iter()
+                    .skip(start.saturating_sub(1))
+                    .take(end - start + 1)
+                    .collect::<Vec<_>>()
+            }
+            DumpRange::Viewport(_) => lines,
+        };
+
+        Ok((selected_lines.join("\n"), path))
     }
 
     fn dump_screen_lines(
