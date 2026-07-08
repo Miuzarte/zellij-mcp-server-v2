@@ -26,6 +26,14 @@ impl ZellijSessionManager {
         Ok(tab_names)
     }
 
+    pub fn dump_layout(&self) -> anyhow::Result<String> {
+        self.send_action(
+            vec![zellij_ipc::dump_layout_action()],
+            ActionReplyMode::LogOnly,
+            None,
+        )
+    }
+
     /// 将 Zellij ListClients action 的输出返回为 `Vec<ClientId>`
     /// 输入格式：
     /// CLIENT_ID ZELLIJ_PANE_ID RUNNING_COMMAND

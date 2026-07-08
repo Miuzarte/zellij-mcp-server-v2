@@ -5,6 +5,28 @@ use super::CommandExecutor;
 use crate::{config::ZellijConfig, manager::ZellijSessionManager};
 
 impl CommandExecutor {
+    pub(super) fn new_session(
+        config: &ZellijConfig,
+        manager: &mut Option<ZellijSessionManager>,
+        session_name: String,
+    ) -> anyhow::Result<bool> {
+        let created = config.create_background_session(&session_name)?;
+        let socket_path = config.session_socket_path(&session_name)?;
+        *manager = Some(ZellijSessionManager::new(
+            session_name.clone(),
+            socket_path,
+        )?);
+
+        let action = if created {
+            "Created and attached to session:"
+        } else {
+            "Attached to existing session:"
+        };
+        eprintln!("{} {}", action.green(), session_name.bold());
+
+        Ok(false)
+    }
+
     pub(super) fn attach_session(
         config: &ZellijConfig,
         manager: &mut Option<ZellijSessionManager>,

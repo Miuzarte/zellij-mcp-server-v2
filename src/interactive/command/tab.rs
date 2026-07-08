@@ -5,6 +5,19 @@ use super::CommandExecutor;
 use crate::manager::ZellijSessionManager;
 
 impl CommandExecutor {
+    pub(super) fn show_layout(manager: &mut Option<ZellijSessionManager>) -> anyhow::Result<bool> {
+        let manager = manager
+            .as_ref()
+            .context("No session attached. Use attach <session> first")?;
+
+        let layout = manager.dump_layout()?;
+
+        println!("{}", "Layout:".bold());
+        println!("{}", layout);
+
+        Ok(false)
+    }
+
     pub(super) fn attach_tab(
         manager: &mut Option<ZellijSessionManager>,
         tab_name: String,

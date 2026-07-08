@@ -1,8 +1,14 @@
 use std::{
     collections::BTreeSet,
+    env,
     os::unix::fs::FileTypeExt,
     path::{Path, PathBuf},
+    process::{Command, Stdio},
+    thread,
+    time::{Duration, Instant},
 };
+
+use zellij_utils::consts::CLIENT_SERVER_CONTRACT_DIR;
 
 use crate::{cli::Cli, zellij_ipc};
 
@@ -46,6 +52,72 @@ impl ZellijConfig {
         }
 
         Ok(sessions.into_iter().collect())
+    }
+
+    pub fn create_background_session(&self, session_name: &str) -> anyhow::Result<bool> {
+        zellij_utils::sessions::validate_session_name(session_name)
+            .map_err(|error| anyhow::anyhow!(error))?;
+
+        for candidate in self.candidate_socket_paths() {
+            if candidate.file_name().and_then(|name| name.to_str()) == Some(session_name)
+                && self.session_is_alive(session_name, &candidate)
+            {
+                return Ok(false);
+            }
+        }
+
+        let socket_dir = self.socket_dir_for_creation();
+        std::fs::create_dir_all(&socket_dir)?;
+        let socket_path = socket_dir.join(session_name);
+
+        let mut child = Command::new(&self.zellij_bin_path)
+            .arg("--server")
+            .arg(&socket_path)
+            .env("ZELLIJ", "0")
+            .env("ZELLIJ_SESSION_NAME", session_name)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()?;
+
+        let deadline = Instant::now() + Duration::from_secs(10);
+        let mut initialized = false;
+        loop {
+            if !initialized
+                && let Ok(mut connection) = zellij_ipc::ZellijIpcConnection::connect(&socket_path)
+            {
+                connection.send_client_msg(zellij_ipc::first_client_connected_request(
+                    env::current_dir().ok(),
+                ))?;
+                initialized = true;
+            }
+
+            if self.session_is_alive(session_name, &socket_path) {
+                if let Err(error) = child.try_wait() {
+                    tracing::debug!("Failed to check zellij server child status: {}", error);
+                }
+                return Ok(true);
+            }
+
+            if let Some(status) = child.try_wait()?
+                && !status.success()
+            {
+                anyhow::bail!(
+                    "Failed to create session '{}': zellij server exited with status {}",
+                    session_name,
+                    status
+                );
+            }
+
+            if Instant::now() >= deadline {
+                anyhow::bail!(
+                    "Timed out waiting for session '{}' to become available",
+                    session_name
+                );
+            }
+
+            thread::sleep(Duration::from_millis(10));
+        }
     }
 
     fn candidate_socket_paths(&self) -> Vec<PathBuf> {
@@ -93,6 +165,36 @@ impl ZellijConfig {
         }
 
         roots
+    }
+
+    fn socket_dir_for_creation(&self) -> PathBuf {
+        let contract_dir = CLIENT_SERVER_CONTRACT_DIR.as_str();
+
+        if self
+            .zellij_socket_dir
+            .file_name()
+            .and_then(|name| name.to_str())
+            == Some(contract_dir)
+        {
+            return self.zellij_socket_dir.to_path_buf();
+        }
+
+        if self
+            .zellij_socket_dir
+            .file_name()
+            .and_then(|name| name.to_str())
+            == Some("zellij")
+        {
+            return self.zellij_socket_dir.join(contract_dir);
+        }
+
+        if let Some(parent) = self.zellij_socket_dir.parent()
+            && parent.file_name().and_then(|name| name.to_str()) == Some("zellij")
+        {
+            return parent.join(contract_dir);
+        }
+
+        self.zellij_socket_dir.to_path_buf()
     }
 
     fn is_socket_path(path: &Path) -> bool {

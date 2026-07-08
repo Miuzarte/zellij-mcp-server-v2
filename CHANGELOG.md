@@ -8,6 +8,7 @@ The format is based on Keep a Changelog 2.0.0.
 
 ### Added
 
+- Add interactive new-session, show-layout, and exit commands.
 - Add interactive write and send-key commands.
 - Add interactive command support for dumping selected screen lines.
 - Add interactive pane list, attach, and detach commands.

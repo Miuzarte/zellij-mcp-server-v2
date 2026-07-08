@@ -1,4 +1,5 @@
 use clap::{ArgGroup, Parser};
+use colored::Colorize;
 
 use crate::{
     config::ZellijConfig,
@@ -98,6 +99,13 @@ pub enum ReplCommand {
         name: Option<String>,
     },
 
+    /// 创建新的 detached Session 并附加
+    #[command(alias = "ns", name = "new-session")]
+    NewSession {
+        /// 要创建的 Session 名称
+        name: String,
+    },
+
     /// 重命名当前 Session
     #[command(alias = "rs")]
     RenameSession {
@@ -137,6 +145,14 @@ pub enum ReplCommand {
         #[arg(required = true)]
         texts: Vec<String>,
     },
+
+    /// 显示当前 layout
+    #[command(alias = "layout", name = "show-layout")]
+    ShowLayout,
+
+    /// 退出交互式 Shell
+    #[command(alias = "q", alias = "quit")]
+    Exit,
 }
 
 #[derive(clap::Args, Debug)]
@@ -190,6 +206,7 @@ impl CommandExecutor {
             ReplCommand::ListTab => Self::list_tab(manager),
             ReplCommand::ListTabPane => Self::list_tab_pane(manager),
             ReplCommand::NewTab { name } => Self::new_tab(manager, name),
+            ReplCommand::NewSession { name } => Self::new_session(config, manager, name),
             ReplCommand::RenameSession { name } => Self::rename_session(manager, name),
             ReplCommand::RenamePane { name } => Self::rename_pane(manager, name),
             ReplCommand::RenameTab { name } => Self::rename_tab(manager, name),
@@ -203,6 +220,11 @@ impl CommandExecutor {
                     };
                     Self::write_to_tab(manager, text, !no_enter)
                 }
+            }
+            ReplCommand::ShowLayout => Self::show_layout(manager),
+            ReplCommand::Exit => {
+                eprintln!("{}", "Goodbye!".green());
+                Ok(true)
             }
         }
     }
