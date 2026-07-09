@@ -3,6 +3,7 @@ name = "zellij-mcp-server"
 version = "1.0.1"
 edition = "2024"
 license = "MIT"
+default-run = "zms"
 
 [[bin]]
 name = "zms"

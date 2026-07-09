@@ -98,17 +98,17 @@ jobs:
           printf 'Built from commit %s.\n' "${GITHUB_SHA}" > release-notes.md
 
       - name: Build dynamic binary
-        run: cargo build --release --locked --bin zellij-mcp-server
+        run: cargo build --release --locked --bin zms
 
       - name: Build static binary
-        run: cargo build --release --locked --target=x86_64-unknown-linux-musl --bin zellij-mcp-server
+        run: cargo build --release --locked --target=x86_64-unknown-linux-musl --bin zms
 
       - name: Prepare artifacts
         run: |
           tag="${{ steps.info.outputs.tag }}"
           mkdir -p artifacts
-          cp target/release/zellij-mcp-server "artifacts/zellij-mcp-server-${tag}-x86_64-linux"
-          cp target/x86_64-unknown-linux-musl/release/zellij-mcp-server "artifacts/zellij-mcp-server-${tag}-x86_64-linux-musl"
+          cp target/release/zms "artifacts/zms-${tag}-x86_64-linux"
+          cp target/x86_64-unknown-linux-musl/release/zms "artifacts/zms-${tag}-x86_64-linux-musl"
           cd artifacts
           sha256sum * > "SHA256SUMS-${tag}"
 
