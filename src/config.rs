@@ -12,7 +12,7 @@ use zellij_utils::consts::CLIENT_SERVER_CONTRACT_DIR;
 
 use crate::{cli::Cli, zellij_ipc};
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct ZellijConfig {
     /// Zellij 路径
     #[allow(dead_code)]

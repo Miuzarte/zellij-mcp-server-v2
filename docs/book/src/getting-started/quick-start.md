@@ -26,6 +26,12 @@ cargo run -- cli
 cargo run -- mcp stdio
 ```
 
+启动 MCP HTTP 服务：
+
+```bash
+cargo run -- mcp http --bind-address 127.0.0.1:3000
+```
+
 MCP client 需要先发送 `initialize`，再调用工具。例如常见流程是：
 
 1. 调用 `attach_session` 附加到目标 session。

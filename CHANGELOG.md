@@ -6,6 +6,10 @@ The format is based on Keep a Changelog 2.0.0.
 
 ## [Unreleased]
 
+### Added
+
+- Add streamable HTTP MCP server transport.
+
 ## [1.0.1] - 2026-07-09
 
 ### Added

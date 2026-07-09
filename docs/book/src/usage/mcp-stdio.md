@@ -3,7 +3,7 @@
 `mcp stdio` 是当前 MCP 服务入口：
 
 ```bash
-zellij-mcp-server mcp stdio
+zms mcp stdio
 ```
 
 在该模式下，进程通过 stdin 接收 MCP JSON-RPC 消息，通过 stdout 返回 MCP JSON-RPC 响应。stdout 不应出现横幅、诊断日志或面向人的提示。

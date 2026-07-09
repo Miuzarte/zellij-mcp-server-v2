@@ -3,7 +3,7 @@
 交互式 CLI 用于本地调试和人工操作：
 
 ```bash
-zellij-mcp-server cli
+zms cli
 ```
 
 启动后会进入 REPL。输入 `help` 查看命令列表，输入 `exit`、`quit` 或 `q` 退出。

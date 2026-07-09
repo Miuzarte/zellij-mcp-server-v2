@@ -33,8 +33,14 @@ just check
 cargo run -- mcp stdio
 ```
 
+HTTP transport 可以指定监听地址：
+
+```bash
+cargo run -- mcp http --bind-address 127.0.0.1:3000
+```
+
 构建后也可以直接运行目标文件：
 
 ```bash
-target/debug/zellij-mcp-server mcp stdio
+target/debug/zms mcp stdio
 ```

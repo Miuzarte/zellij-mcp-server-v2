@@ -9,7 +9,7 @@ mod mcp;
 mod zellij_ipc;
 
 use interactive::InteractiveCli;
-use mcp::run_mcp_server;
+use mcp::{run_mcp_http_server, run_mcp_stdio_server};
 
 fn main() {
     tracing_subscriber::fmt()
@@ -50,7 +50,23 @@ fn main() {
                 }
             };
 
-            if let Err(error) = runtime.block_on(run_mcp_server("stdio".to_string(), config)) {
+            if let Err(error) = runtime.block_on(run_mcp_stdio_server(config)) {
+                eprintln!("MCP server error: {}", error);
+                std::process::exit(1);
+            }
+        }
+        cli::Command::Mcp {
+            transport: cli::McpTransport::Http(args),
+        } => {
+            let runtime = match tokio::runtime::Runtime::new() {
+                Ok(runtime) => runtime,
+                Err(error) => {
+                    eprintln!("Failed to initialize Tokio runtime: {}", error);
+                    std::process::exit(1);
+                }
+            };
+
+            if let Err(error) = runtime.block_on(run_mcp_http_server(args.bind_address, config)) {
                 eprintln!("MCP server error: {}", error);
                 std::process::exit(1);
             }

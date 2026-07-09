@@ -10,6 +10,7 @@
 # 使用
 
 - [MCP stdio](./usage/mcp-stdio.md)
+- [MCP HTTP](./usage/mcp-http.md)
 - [交互式 CLI](./usage/interactive-cli.md)
 - [Session 管理](./usage/sessions.md)
 - [Tab 管理](./usage/tabs.md)

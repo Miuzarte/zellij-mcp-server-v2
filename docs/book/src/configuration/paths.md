@@ -7,7 +7,7 @@
 如果需要指定自定义位置，使用 `ZELLIJ_BIN_PATH`：
 
 ```bash
-ZELLIJ_BIN_PATH=/opt/zellij/bin/zellij zellij-mcp-server mcp stdio
+ZELLIJ_BIN_PATH=/opt/zellij/bin/zellij zms mcp stdio
 ```
 
 ## Socket 目录

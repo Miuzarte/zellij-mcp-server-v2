@@ -1,4 +1,4 @@
-use clap::{Parser, Subcommand};
+use clap::{Args, Parser, Subcommand};
 
 /// Zellij MCP Server written by Rust
 #[derive(Parser, Debug)]
@@ -27,7 +27,15 @@ pub enum McpTransport {
     /// Run MCP over stdio
     #[command(name = "stdio")]
     Stdio,
-    // /// Run MCP over HTTP
-    // #[command(name = "http")]
-    // Http(HttpArgs),
+
+    /// Run MCP over streamable HTTP
+    #[command(name = "http")]
+    Http(HttpArgs),
+}
+
+#[derive(Args, Debug)]
+pub struct HttpArgs {
+    /// Bind address
+    #[arg(short, long, value_name = "ADDR", default_value = "127.0.0.1:3000")]
+    pub bind_address: String,
 }
