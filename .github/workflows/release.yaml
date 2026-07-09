@@ -2,8 +2,10 @@ name: Release
 
 on:
   push:
+    branches:
+      - dev
     tags:
-      - "v*"
+      - "v[0-9]*.[0-9]*.[0-9]*"
   workflow_dispatch:
     inputs:
       tag:
@@ -19,7 +21,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  release:
+  build-and-release:
+    name: Build and Release
     runs-on: ubuntu-latest
 
     steps:
@@ -29,26 +32,48 @@ jobs:
           fetch-depth: 0
           ref: ${{ inputs.tag || github.ref }}
 
-      - name: Resolve tag
-        id: version
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-musl
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install system dependencies
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+
+      - name: Determine release info
+        id: info
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             tag="${{ inputs.tag }}"
-          else
+            is_dev=false
+          elif [ "${GITHUB_REF_TYPE}" = "tag" ]; then
             tag="${GITHUB_REF_NAME}"
+            is_dev=false
+          else
+            tag="dev"
+            is_dev=true
           fi
 
-          case "$tag" in
-            v*) version="${tag#v}" ;;
-            *) version="$tag" ;;
-          esac
+          version="${tag#v}"
+
+          if [ "$is_dev" = "true" ]; then
+            release_name="Development Build"
+          else
+            release_name="$tag"
+          fi
 
           printf 'tag=%s\n' "$tag" >> "$GITHUB_OUTPUT"
           printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+          printf 'is_dev=%s\n' "$is_dev" >> "$GITHUB_OUTPUT"
+          printf 'release_name=%s\n' "$release_name" >> "$GITHUB_OUTPUT"
 
       - name: Extract changelog
+        if: steps.info.outputs.is_dev == 'false'
         run: |
-          version="${{ steps.version.outputs.version }}"
+          version="${{ steps.info.outputs.version }}"
           awk -v version="$version" '
             index($0, "## [" version "] - ") == 1 {
               capture = 1
@@ -67,10 +92,40 @@ jobs:
             exit 1
           fi
 
-      - name: Create GitHub release
+      - name: Write dev release notes
+        if: steps.info.outputs.is_dev == 'true'
+        run: |
+          printf 'Built from commit %s.\n' "${GITHUB_SHA}" > release-notes.md
+
+      - name: Build dynamic binary
+        run: cargo build --release --locked --bin zellij-mcp-server
+
+      - name: Build static binary
+        run: cargo build --release --locked --target=x86_64-unknown-linux-musl --bin zellij-mcp-server
+
+      - name: Prepare artifacts
+        run: |
+          tag="${{ steps.info.outputs.tag }}"
+          mkdir -p artifacts
+          cp target/release/zellij-mcp-server "artifacts/zellij-mcp-server-${tag}-x86_64-linux"
+          cp target/x86_64-unknown-linux-musl/release/zellij-mcp-server "artifacts/zellij-mcp-server-${tag}-x86_64-linux-musl"
+          cd artifacts
+          sha256sum * > "SHA256SUMS-${tag}"
+
+      - name: Delete existing dev release
+        if: steps.info.outputs.is_dev == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "${{ steps.version.outputs.tag }}" \
-            --title "${{ steps.version.outputs.tag }}" \
-            --notes-file release-notes.md
+        run: gh release delete dev --yes --cleanup-tag 2>/dev/null || true
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.info.outputs.tag }}
+          name: ${{ steps.info.outputs.release_name }}
+          prerelease: ${{ steps.info.outputs.is_dev == 'true' }}
+          target_commitish: ${{ github.sha }}
+          body_path: release-notes.md
+          files: artifacts/*
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
