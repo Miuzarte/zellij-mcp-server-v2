@@ -5,12 +5,12 @@ use colored::Colorize;
 use rustyline::{DefaultEditor, error::ReadlineError};
 
 use crate::{
-    config::ZellijConfig,
-    interactive::command::{CommandExecutor, ReplCommand},
-    manager::ZellijSessionManager,
+    config::ZellijConfig, interactive::command::CommandExecutor, manager::ZellijSessionManager,
 };
 
 mod command;
+
+pub use command::ReplCommand;
 
 /// 是否开启日志记录
 /// 默认为 true，强制指定为 false 关闭日志

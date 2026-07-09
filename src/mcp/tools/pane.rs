@@ -10,29 +10,29 @@ use crate::mcp::ZellijMcpServer;
 
 #[derive(Debug, Deserialize, JsonSchema)]
 pub struct SessionRequest {
-    /// Session name to target. Uses the current session if not provided.
+    /// 目标 session 名称。未提供时使用当前 session。
     pub session_name: Option<String>,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
 pub struct AttachPaneRequest {
-    /// Pane ID to attach to, such as a bare integer, terminal_N, or plugin_N.
+    /// 要附加的 pane ID，例如纯数字、terminal_N 或 plugin_N。
     pub pane_id: String,
-    /// Session name to target. Uses the current session if not provided.
+    /// 目标 session 名称。未提供时使用当前 session。
     pub session_name: Option<String>,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
 pub struct RenamePaneRequest {
-    /// New name for the current or attached pane.
+    /// 当前或已附加 pane 的新名称。
     pub new_name: String,
-    /// Session name to target. Uses the current session if not provided.
+    /// 目标 session 名称。未提供时使用当前 session。
     pub session_name: Option<String>,
 }
 
 #[tool_router(router = pane_tools)]
 impl ZellijMcpServer {
-    /// List panes in the current tab.
+    /// 列出当前 tab 中的 pane。
     #[tool]
     async fn list_panes(
         &self,
@@ -49,7 +49,7 @@ impl ZellijMcpServer {
         }
     }
 
-    /// List panes in the current tab.
+    /// 列出当前 tab 中的 pane。
     #[tool]
     async fn list_tab_panes(
         &self,
@@ -66,7 +66,7 @@ impl ZellijMcpServer {
         }
     }
 
-    /// List panes across the whole session.
+    /// 列出整个 session 中的 pane。
     #[tool]
     async fn list_session_panes(
         &self,
@@ -83,7 +83,7 @@ impl ZellijMcpServer {
         }
     }
 
-    /// Attach to a pane so later pane-targeted operations use it.
+    /// 附加到指定 pane，后续 pane 相关操作会优先使用它。
     #[tool]
     async fn attach_pane(
         &self,
@@ -101,7 +101,7 @@ impl ZellijMcpServer {
         }
     }
 
-    /// Detach from the current pane without closing it.
+    /// 从当前 pane 分离，但不关闭该 pane。
     #[tool]
     async fn detach_pane(
         &self,
@@ -120,7 +120,7 @@ impl ZellijMcpServer {
         }
     }
 
-    /// Close the current or attached pane.
+    /// 关闭当前或已附加的 pane。
     #[tool]
     async fn close_pane(
         &self,
@@ -137,7 +137,7 @@ impl ZellijMcpServer {
         }
     }
 
-    /// Rename the current or attached pane.
+    /// 重命名当前或已附加的 pane。
     #[tool]
     async fn rename_pane(
         &self,
@@ -159,7 +159,7 @@ impl ZellijMcpServer {
         }
     }
 
-    /// Get the currently attached pane ID.
+    /// 获取当前已附加的 pane ID。
     #[tool]
     async fn get_current_pane(
         &self,

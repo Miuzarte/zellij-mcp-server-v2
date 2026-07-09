@@ -10,37 +10,37 @@ use crate::mcp::ZellijMcpServer;
 
 #[derive(Debug, Deserialize, JsonSchema)]
 pub struct SessionRequest {
-    /// Session name to target. Uses the current session if not provided.
+    /// 目标 session 名称。未提供时使用当前 session。
     pub session_name: Option<String>,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
 pub struct NewTabRequest {
-    /// Optional name for the new tab.
+    /// 新 tab 的可选名称。
     pub name: Option<String>,
-    /// Session name to target. Uses the current session if not provided.
+    /// 目标 session 名称。未提供时使用当前 session。
     pub session_name: Option<String>,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
 pub struct SwitchTabRequest {
-    /// Tab name to switch to.
+    /// 要切换到的 tab 名称。
     pub tab_name: String,
-    /// Session name to target. Uses the current session if not provided.
+    /// 目标 session 名称。未提供时使用当前 session。
     pub session_name: Option<String>,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
 pub struct RenameTabRequest {
-    /// New name for the current tab. Omit this to restore the default tab name.
+    /// 当前 tab 的新名称。省略时恢复默认 tab 名称。
     pub new_name: Option<String>,
-    /// Session name to target. Uses the current session if not provided.
+    /// 目标 session 名称。未提供时使用当前 session。
     pub session_name: Option<String>,
 }
 
 #[tool_router(router = tab_tools)]
 impl ZellijMcpServer {
-    /// Create a new tab.
+    /// 创建新的 tab。
     #[tool]
     async fn new_tab(
         &self,
@@ -59,7 +59,7 @@ impl ZellijMcpServer {
         }
     }
 
-    /// Close the current tab.
+    /// 关闭当前 tab。
     #[tool]
     async fn close_tab(
         &self,
@@ -76,7 +76,7 @@ impl ZellijMcpServer {
         }
     }
 
-    /// List all tabs in the target session.
+    /// 列出目标 session 中的所有 tab。
     #[tool]
     async fn list_tabs(
         &self,
@@ -103,7 +103,7 @@ impl ZellijMcpServer {
         }
     }
 
-    /// Switch to a specific tab by name.
+    /// 按名称切换到指定 tab。
     #[tool]
     async fn switch_tab(
         &self,
@@ -122,7 +122,7 @@ impl ZellijMcpServer {
         }
     }
 
-    /// Rename the current tab, or restore the default name when no new name is provided.
+    /// 重命名当前 tab；未提供新名称时恢复默认 tab 名称。
     #[tool]
     async fn rename_tab(
         &self,
@@ -147,7 +147,7 @@ impl ZellijMcpServer {
         }
     }
 
-    /// Show the current session layout.
+    /// 显示当前 session 的 layout。
     #[tool]
     async fn show_layout(
         &self,

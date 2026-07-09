@@ -12,59 +12,59 @@ use crate::{manager::DumpRange, mcp::ZellijMcpServer};
 
 #[derive(Debug, Deserialize, JsonSchema)]
 pub struct WriteRequest {
-    /// Text to write. Supports escape sequences such as \n, \t, \r, \e, and \xNN.
+    /// 要写入的文本。支持 \n、\t、\r、\e 和 \xNN 等转义序列。
     pub text: String,
-    /// Whether to add a newline after the text. Defaults to true.
+    /// 是否在文本后追加换行。默认值为 true。
     #[serde(default = "default_true")]
     pub add_newline: bool,
-    /// Session name to target. Uses the current session if not provided.
+    /// 目标 session 名称。未提供时使用当前 session。
     pub session_name: Option<String>,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
 pub struct WriteMultipleRequest {
-    /// Commands to write. Each command is followed by a newline.
+    /// 要写入的命令列表。每条命令都会自动追加换行。
     pub commands: Vec<String>,
-    /// Session name to target. Uses the current session if not provided.
+    /// 目标 session 名称。未提供时使用当前 session。
     pub session_name: Option<String>,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
 pub struct SendKeyRequest {
-    /// Key to send. Supported formats include ctrl+c, ctrl+d, ctrl+z, ctrl+l, caret control keys,
-    /// alt plus one character, enter, tab, backspace, escape, delete, insert, home, end, pageup,
-    /// pagedown, arrows, f1 through f12, and a single character.
+    /// 要发送的按键。支持 ctrl+c、ctrl+d、ctrl+z、ctrl+l、插入符控制键、alt
+    /// 加单个字符、enter、tab、backspace、escape、delete、insert、home、end、pageup、pagedown、
+    /// 方向键、f1 到 f12，以及单个字符。
     pub key: String,
-    /// Session name to target. Uses the current session if not provided.
+    /// 目标 session 名称。未提供时使用当前 session。
     pub session_name: Option<String>,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
 pub struct DumpScreenRequest {
-    /// Return the last N lines. Mutually exclusive with start and end.
+    /// 返回最后 N 行。不能与 start 和 end 同时使用。
     pub lines: Option<usize>,
-    /// Start line, 1-indexed. Must be used with end and is mutually exclusive with lines.
+    /// 起始行号，从 1 开始。必须与 end 同时使用，且不能与 lines 同时使用。
     pub start: Option<usize>,
-    /// End line, 1-indexed. Must be used with start and is mutually exclusive with lines.
+    /// 结束行号，从 1 开始。必须与 start 同时使用，且不能与 lines 同时使用。
     pub end: Option<usize>,
-    /// Include scrollback when dumping the full viewport. Defaults to false.
+    /// 导出完整 viewport 时是否包含 scrollback。默认值为 false。
     #[serde(default)]
     pub include_scrollback: bool,
-    /// Session name to target. Uses the current session if not provided.
+    /// 目标 session 名称。未提供时使用当前 session。
     pub session_name: Option<String>,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
 pub struct SetLogDirRequest {
-    /// Directory where dump_screen writes persistent screen dumps.
+    /// dump_screen 写入持久化 screen dump 的目录。
     pub path: PathBuf,
-    /// Session name to target. Uses the current session if not provided.
+    /// 目标 session 名称。未提供时使用当前 session。
     pub session_name: Option<String>,
 }
 
 #[tool_router(router = readwrite_tools)]
 impl ZellijMcpServer {
-    /// Write text to the current tab with an optional newline and return recent screen output.
+    /// 向当前 tab 写入文本，可选择是否追加换行，并返回最近的屏幕输出。
     #[tool]
     async fn write(
         &self,
@@ -89,7 +89,7 @@ impl ZellijMcpServer {
         }
     }
 
-    /// Write multiple commands to the current tab, each followed by a newline.
+    /// 向当前 tab 写入多条命令，每条命令都会自动追加换行。
     #[tool]
     async fn write_multiple(
         &self,
@@ -111,7 +111,7 @@ impl ZellijMcpServer {
         }
     }
 
-    /// Send a special key such as enter, ctrl+c, or f1.
+    /// 发送特殊按键，例如 enter、ctrl+c 或 f1。
     #[tool]
     async fn send_key(
         &self,
@@ -127,7 +127,7 @@ impl ZellijMcpServer {
         }
     }
 
-    /// Dump current screen content, optionally selecting the last lines or a 1-indexed line range.
+    /// 导出当前屏幕内容，可选择最后若干行或从 1 开始计数的行范围。
     #[tool]
     async fn dump_screen(
         &self,
@@ -153,7 +153,7 @@ impl ZellijMcpServer {
         }
     }
 
-    /// Set the directory used for persistent screen dump files.
+    /// 设置持久化 screen dump 文件的输出目录。
     #[tool]
     async fn set_log_dir(
         &self,

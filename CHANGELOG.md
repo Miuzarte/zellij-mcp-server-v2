@@ -10,6 +10,7 @@ The format is based on Keep a Changelog 2.0.0.
 
 - Add stdio MCP server framework.
 - Add MCP tools for sessions, tabs, panes, and terminal IO.
+- Add mdBook documentation site.
 - Add interactive status command.
 - Add interactive new-session, show-layout, and exit commands.
 - Add interactive write and send-key commands.

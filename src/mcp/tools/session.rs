@@ -10,39 +10,39 @@ use crate::mcp::ZellijMcpServer;
 
 #[derive(Debug, Deserialize, JsonSchema)]
 pub struct AttachSessionRequest {
-    /// Session name to attach to.
+    /// 要附加的 Zellij session 名称。
     pub session_name: String,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
 pub struct NewSessionRequest {
-    /// Session name to create.
+    /// 要创建的 Zellij session 名称。
     pub session_name: String,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
 pub struct DetachSessionRequest {
-    /// Session name to detach from. Uses the current session if not provided.
+    /// 要分离的 session 名称。未提供时使用当前 session。
     pub session_name: Option<String>,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
 pub struct SelectSessionRequest {
-    /// Attached session name to set as current.
+    /// 要设为当前 session 的已附加 session 名称。
     pub session_name: String,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
 pub struct RenameSessionRequest {
-    /// New name for the session.
+    /// Session 的新名称。
     pub new_name: String,
-    /// Session name to rename. Uses the current session if not provided.
+    /// 要重命名的 session 名称。未提供时使用当前 session。
     pub session_name: Option<String>,
 }
 
 #[tool_router(router = session_tools)]
 impl ZellijMcpServer {
-    /// Create a detached Zellij session by name, then attach to it.
+    /// 按名称创建 detached Zellij session，然后自动附加到该 session。
     #[tool]
     async fn new_session(
         &self,
@@ -63,7 +63,7 @@ impl ZellijMcpServer {
         }
     }
 
-    /// Attach to an existing Zellij session by name.
+    /// 按名称附加到已有的 Zellij session。
     #[tool]
     async fn attach_session(
         &self,
@@ -80,7 +80,7 @@ impl ZellijMcpServer {
         }
     }
 
-    /// Detach from an attached Zellij session.
+    /// 从已附加的 Zellij session 分离。
     #[tool]
     async fn detach_session(
         &self,
@@ -94,7 +94,7 @@ impl ZellijMcpServer {
         }
     }
 
-    /// List all available Zellij sessions and mark attached/current sessions.
+    /// 列出所有可用的 Zellij session，并标记已附加和当前 session。
     #[tool]
     async fn list_sessions(&self) -> Result<CallToolResult, rmcp::ErrorData> {
         let _operation_guard = self.operation_lock.lock().await;
@@ -105,7 +105,7 @@ impl ZellijMcpServer {
         }
     }
 
-    /// Select the current active attached session.
+    /// 选择当前活跃的已附加 session。
     #[tool]
     async fn select_session(
         &self,
@@ -125,7 +125,7 @@ impl ZellijMcpServer {
         }
     }
 
-    /// Get the current active session name.
+    /// 获取当前活跃 session 的名称。
     #[tool]
     async fn get_current_session(&self) -> Result<CallToolResult, rmcp::ErrorData> {
         let _operation_guard = self.operation_lock.lock().await;
@@ -137,7 +137,7 @@ impl ZellijMcpServer {
         }
     }
 
-    /// Rename a Zellij session.
+    /// 重命名 Zellij session。
     #[tool]
     async fn rename_session(
         &self,
