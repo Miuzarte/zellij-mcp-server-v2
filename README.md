@@ -4,8 +4,10 @@
 
 安装与更新
 
+从 [GitHub Releases](https://github.com/qrzbing/zellij-mcp-server-v2/releases) 下载预编译二进制，或者使用 Cargo 安装：
+
 ```sh
-cargo install --git https://github.com/qrzbing/zellij-mcp-server-v2.git
+cargo install --locked --git https://github.com/qrzbing/zellij-mcp-server-v2.git
 ```
 
 会在 `$HOME/.cargo/bin/` 目录下安装 zms 二进制
