@@ -3,13 +3,13 @@ use tracing_subscriber::EnvFilter;
 
 mod cli;
 mod config;
-mod interactive;
 mod manager;
 mod mcp;
+mod repl;
 mod zellij_ipc;
 
-use interactive::InteractiveCli;
 use mcp::{run_mcp_http_server, run_mcp_stdio_server};
+use repl::InteractiveCli;
 
 fn main() {
     tracing_subscriber::fmt()

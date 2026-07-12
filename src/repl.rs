@@ -4,9 +4,7 @@ use clap::Parser;
 use colored::Colorize;
 use rustyline::{DefaultEditor, error::ReadlineError};
 
-use crate::{
-    config::ZellijConfig, interactive::command::CommandExecutor, manager::ZellijSessionManager,
-};
+use crate::{config::ZellijConfig, manager::ZellijSessionManager, repl::command::CommandExecutor};
 
 mod command;
 

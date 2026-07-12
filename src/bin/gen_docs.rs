@@ -2,7 +2,7 @@ use std::{fs, fs::File, io::Write};
 
 use chrono::Local;
 use clap::CommandFactory;
-use zellij_mcp_server::{interactive::ReplCommand, mcp::tools};
+use zellij_mcp_server::{mcp::tools, repl::ReplCommand};
 
 const BOOK_SRC_DIR: &str = "docs/book/src";
 
