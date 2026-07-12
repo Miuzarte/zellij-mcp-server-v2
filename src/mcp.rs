@@ -55,7 +55,7 @@ impl ServerHandler for ZellijMcpServer {
         ServerInfo::new(ServerCapabilities::builder().enable_tools().build())
             .with_protocol_version(ProtocolVersion::V_2024_11_05)
             .with_server_info(server_info)
-            .with_instructions(include_str!("instructions.md").to_string())
+            .with_instructions(include_str!("mcp/instructions.md").to_string())
     }
 }
 
