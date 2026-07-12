@@ -185,10 +185,11 @@ impl InteractiveCli {
     }
 
     fn build_prompt(&self) -> String {
-        // if let Some(session) = self.context.current_session_name() {
-        //     format!("{} >>> ", format!("[{}]", session).green().bold())
-        // } else {
-        ">>> ".to_string()
-        // }
+        if let Some(manager) = self.manager.as_ref() {
+            let session_name = manager.current_session();
+            format!("{} >>> ", format!("[{}]", session_name).green().bold())
+        } else {
+            ">>> ".to_string()
+        }
     }
 }
