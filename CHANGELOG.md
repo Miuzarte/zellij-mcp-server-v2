@@ -6,10 +6,13 @@ The format is based on Keep a Changelog 2.0.0.
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-07-15
+
 ### Added
 
 - Add global `-v` and `--verbose` flags for selecting the tracing log level.
 - Add streamable HTTP MCP server transport.
+- Show the current Zellij session in the interactive REPL prompt.
 
 ## [1.0.1] - 2026-07-09
 
