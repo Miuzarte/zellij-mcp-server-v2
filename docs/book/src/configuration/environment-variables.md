@@ -28,6 +28,13 @@ ZELLIJ_SOCKET_DIR=/run/user/1000/zellij/contract_version_1 zms cli
 RUST_LOG=debug zms mcp stdio
 ```
 
+未设置 `RUST_LOG` 时，可使用全局 `-v` 或 `--verbose` 参数提高日志等级。默认等级为 `warn`，
+`-v` 为 `info`，`-vv` 为 `debug`，`-vvv` 及以上为 `trace`。
+
+```bash
+zms -vv mcp stdio
+```
+
 在 `mcp stdio` 模式下，日志写到 stderr，避免污染 stdout 上的 MCP 协议帧。
 
 ## ZELLIJ_MCP_HISTORY

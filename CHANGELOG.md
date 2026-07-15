@@ -8,6 +8,7 @@ The format is based on Keep a Changelog 2.0.0.
 
 ### Added
 
+- Add global `-v` and `--verbose` flags for selecting the tracing log level.
 - Add streamable HTTP MCP server transport.
 
 ## [1.0.1] - 2026-07-09

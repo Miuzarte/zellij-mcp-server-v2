@@ -4,6 +4,16 @@ use clap::{Args, Parser, Subcommand};
 #[derive(Parser, Debug)]
 #[command(author, version)]
 pub struct Cli {
+    /// 日志等级 (-v, -vv, -vvv)
+    #[arg(
+           short = 'v',
+           long = "verbose",
+           action = clap::ArgAction::Count,
+           global = true
+       )]
+    pub verbosity: u8,
+
+    /// 子命令，支持 cli 和 mcp
     #[command(subcommand)]
     pub command: Command,
 }
