@@ -6,6 +6,10 @@ The format is based on Keep a Changelog 2.0.0.
 
 ## [Unreleased]
 
+### Added
+
+- Add a Nix flake for building, running, and installing `zms` with Zellij.
+
 ## [1.0.2] - 2026-07-15
 
 ### Added

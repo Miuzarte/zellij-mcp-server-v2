@@ -44,3 +44,20 @@ cargo run -- mcp http --bind-address 127.0.0.1:3000
 ```bash
 target/debug/zms mcp stdio
 ```
+
+## 使用 Nix
+
+使用 flake 构建：
+
+```bash
+nix build
+```
+
+构建结果位于 `result/bin/zms`。flake 会将匹配的 Zellij 添加到 `zms` 的运行时 PATH。
+
+也可以直接运行或安装：
+
+```bash
+nix run .# -- mcp stdio
+nix profile install .#
+```
