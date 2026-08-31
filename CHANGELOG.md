@@ -10,6 +10,10 @@ The format is based on Keep a Changelog 2.0.0.
 
 - Add a Nix flake for building, running, and installing `zms` with Zellij.
 
+### Changed
+
+- Update `zellij-utils` to 0.45.1 for Zellij 0.45.1 compatibility.
+
 ## [1.0.2] - 2026-07-15
 
 ### Added
